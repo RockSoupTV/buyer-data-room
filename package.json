@@ -1,0 +1,32 @@
+{
+  "name": "buyer-data-room",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Per-buyer confidential data rooms built from Google Drive job folders, with email-code access, click-to-agree NDA and watermarked view-only documents.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "seed-demo": "node --disable-warning=ExperimentalWarning scripts/seed-demo.js",
+    "demo": "node --disable-warning=ExperimentalWarning scripts/seed-demo.js && node --disable-warning=ExperimentalWarning src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 test/*.test.js",
+    "screenshots": "node --disable-warning=ExperimentalWarning scripts/screenshots.js",
+    "test:pg": "TEST_DB=pg-mem node --disable-warning=ExperimentalWarning --test --test-concurrency=1 test/*.test.js",
+    "start:demo": "node --disable-warning=ExperimentalWarning scripts/seed-demo.js && node --disable-warning=ExperimentalWarning src/server.js"
+  },
+  "dependencies": {
+    "@googleapis/drive": "^27.1.0",
+    "express": "^5.3.0",
+    "google-auth-library": "^11.3.4",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "pg-mem": "^3.0.14",
+    "playwright-core": "^1.65.1",
+    "supertest": "^7.3.2"
+  }
+}

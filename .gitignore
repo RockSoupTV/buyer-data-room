@@ -1,0 +1,8 @@
+node_modules/
+data/
+demo-files/
+.shots-data/
+.env
+screenshots/
+DEPLOY-SECRETS.txt
+*.sqlite*

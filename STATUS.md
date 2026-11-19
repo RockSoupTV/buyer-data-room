@@ -1,0 +1,57 @@
+# STATUS: Buyer Data Room (local test version), Nov 19, 2026
+
+**Build status: LOCAL TEST VERSION WORKING. All 20 automated tests pass on SQLite and on the Postgres driver. Not deployed.**
+Nothing was deployed to Render, no Render changes, no GitHub repo created or pushed, no money spent,
+no real email sent, no real Google Drive touched. The old Life App was not touched.
+
+## Done
+- Hobson's starter code (data-room-code.txt, Nov 19 email) split into files and fixed:
+  - Needed Node 22.13+ (node:sqlite, pdfjs-dist 6, googleapis). Local Node 22 at /workspace/tools/node22.
+  - File had mixed text encoding (broken "·" characters, broken watermark character filter). Fixed.
+  - No signed-NDA PDF download existed. Added (`/admin/acceptances/:id/pdf`).
+  - Watermark had email/company only. Now name + email + company + time on every page.
+  - Missing server.js, public/ (CSS, pdf.js viewer, checklist, confirm), seed, tests, Render plan, .env.example. All added.
+- Database: one async interface with two drivers. SQLite now; set DATABASE_URL and it runs on Postgres (same SQL, tested against a Postgres emulator).
+- **Key change, Drive WRITE access**: Drive adapter interface with
+  - a real Google Drive implementation (googleapis, full `drive` scope): index job folders, create a per-buyer folder, copy ticked files (no-download for readers), share view-only with the one buyer after the NDA (no Google notification email), unshare on revoke/expiry;
+  - a mock Drive on local disk used by the test version.
+  - Buyers are always served the room's own copies through the watermarked viewer, never a Drive link.
+- Test mode email: nothing is sent. Codes and invites go to data/outbox.jsonl, the console and `/dev/outbox`.
+- Responsive layout (phone, tablet, desktop), test-version banner on every page.
+
+## Test results
+`npm test`: 20/20 pass. `npm run test:pg`: 20/20 pass. The tests cover:
+team sign-in by code (wrong, reused and unknown-email cases); salesperson builds a pending room; buyer cannot see a pending room; a salesperson cannot approve; Brian approves (Drive folder plus only the ticked copies, no buyer access yet, invite in the outbox with no Drive link); buyer with the wrong email gets nothing; buyer code; no documents before details and NDA; NDA rejected without the tick or with the wrong name; NDA record saved (name, email, company, typed name, time, IP, browser, version, hash); Drive shared with only that buyer; buyer sees only their files; watermark text checked in the PDF; stranger blocked; activity log; CSV export (admin only); signed NDA PDF; revoke (buyer cut off instantly, Drive share removed); reject; 5-try code lockout; expiry sweep; CSRF; DRIVE_SHARE_WITH_BUYER=never; real Drive adapter calls checked against a fake Google client; Postgres SQL translation.
+
+## Screenshots (/workspace/data-room/screenshots/)
+01 team sign-in, 02 salesperson checklist, 03 admin pending list, 04 approve screen, 05 test outbox,
+06 buyer phone email step, 07 buyer phone NDA, 08 buyer phone room, 09 watermarked viewer,
+10 admin room after NDA (Drive and NDA sections), 11 activity log, 12 NDA record,
+13-signed-nda-sample.pdf, 14 admin after revoke, 15 buyer phone after revoke.
+
+## How to run
+    cd /workspace/data-room && export PATH=/workspace/tools/node22/bin:$PATH
+    npm run demo        # http://localhost:3000 ; codes at /dev/outbox
+    npm test && npm run test:pg
+    npm run screenshots
+
+## Still missing / not done (on purpose)
+- Not deployed (needs Brian's yes): Render web service plus smallest Postgres (render.yaml is a plan only), Resend account, Google OAuth client.
+- Not tested against real Google Drive or real Resend (no credentials, and that was off-limits).
+- NDA text is Hobson's DRAFT v0.1 (pending attorney review), not the final NDA.
+- Watermarking covers PDFs, PNG/JPEG and Google Docs/Sheets/Slides (exported to PDF). Word/Excel files show as "not viewable, upload a PDF version".
+- Rate limits are in-memory (fine for one server).
+- Check the old Render cleanup is done before any deploy (Brian's Render sign-in was still pending).
+
+## What Brian still needs to provide
+1. **The 3 salespeople's emails** (and names).
+2. **Which Google account owns the job folders.** The Wingate DATA Room folder looks to be in rocksoupagency@gmail.com. To grant write access, the simplest path for a personal Gmail:
+   create a Google Cloud project, turn on the Drive API, set up an OAuth consent screen (published, so the token doesn't expire after 7 days), make an OAuth client, then sign in once as rocksoupagency@gmail.com with the `https://www.googleapis.com/auth/drive` scope to get a refresh token (GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET, GOOGLE_OAUTH_REFRESH_TOKEN). Also make a "Buyer Rooms" folder outside the job folders and send its ID (GOOGLE_ROOMS_PARENT_FOLDER_ID), plus each job's folder link.
+   (A service account only works if the folders move to a Google Workspace shared drive.)
+3. **Decide on Drive sharing:** after_nda (the buyer also gets view-only Drive access to their copies, with download off, but Drive shows them without the watermark) or never (buyers only use the watermarked viewer; safer). Default is after_nda, as he asked. Note: Drive can't share without a notification email to an address that has no Google account. In that case the share is skipped and logged, and the viewer still works.
+4. **DNS for rocksoup.tv** for Resend: Resend shows the exact records when the domain is added (usually an SPF TXT and MX on a `send` subdomain, a DKIM TXT `resend._domainkey`, and an optional DMARC TXT). Plus the sender address (e.g. rooms@rocksoup.tv) and the web address for the app (e.g. rooms.rocksoup.tv, a CNAME to Render).
+5. **Resend API key** (free tier).
+6. **Room expiry policy:** the default is 30 days (DEFAULT_ROOM_DAYS), and Brian can change it per room at approval (1 to 365).
+7. **The final NDA text and the build plan** (the "DRAFT Buyer NDA for Data Room" and "Buyer Data Room: Build Plan" Claude Docs Hobson mentioned), ideally attorney-reviewed.
+8. **Each other job's NDA company** (legal name and state). Wingate = Fort Lauderdale Studio Initiative LLC (state needed).
+9. His yes before any Render spending (about $7/month for the web service plus $6/month for Postgres) and before any real buyer is emailed.
