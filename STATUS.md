@@ -14,6 +14,12 @@ no real email sent, no real Google Drive touched. The old Life App was not touch
 - Free-tier caveat: mock Drive files and the outbox live on the service's temporary disk, so they reset whenever the service sleeps or restarts; rooms in Postgres survive but their mock document copies do not. Fine for a demo; real Drive fixes this.
 - Verified on the live URL with a scripted HTTP walk-through (all steps pass): /workspace/dr-verify/.
 
+## PUBLIC SALES FLOW (Nov 19, 2026, 5:26 PM, Brian by voice)
+- The rep flow is now public at the site root: https://buyer-data-room.onrender.com/ (alias /start). No login, token or password.
+  The old secret link /s/<SALES_LINK_TOKEN> still works. Confirmation pages need an unguessable ?k= key (not enumerable).
+- Submit limits per IP: 10 per 10 minutes, 40 per hour (+ CSRF). Admin pages unchanged and still behind OUTBOX_PASSWORD.
+- MOVED: "/" used to redirect to /staff/login (or /app when signed in). The team now goes to /staff/login or /app directly.
+
 ## SALES LINK (Nov 19, 2026, Brian by voice)
 - No-login path behind an unguessable link: /s/<SALES_LINK_TOKEN> (token only in Render env + DEPLOY-SECRETS.txt).
 - Landing (The Hill, Wingate = example, Domes) -> DataRoom -> pick project (Wingate preselected) -> checklist of the REAL Drive folder/file names

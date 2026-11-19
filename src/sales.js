@@ -1,4 +1,4 @@
-// No-login sales path behind an unguessable link: /s/<SALES_LINK_TOKEN>.
+// No-login sales path, public at the site root (/ and /start), and still at the old secret link /s/<SALES_LINK_TOKEN>.
 // A rep picks a project (The Hill, Wingate, Domes), ticks whole folders or single files from that
 // project's Drive checklist (manifest/projects.json, names only, read-only), enters the client
 // company, and submits. The request ("<Company> DataRoom", with every ticked folder/file and its
@@ -120,34 +120,35 @@ export function mountSales(app, { db, config, send, log, mailer, allow, gate }) 
   const bySlug = (slug) => manifest.projects.find((p) => p.slug === slug) || null;
   const wantKey = config.salesLinkToken ? crypto.createHash('sha256').update(config.salesLinkToken).digest() : null;
 
-  if (wantKey) {
-    const salesKey = (req, res, next) => {
-      const got = crypto.createHash('sha256').update(String(req.params.key || '')).digest();
-      if (!crypto.timingSafeEqual(got, wantKey)) return send(res, SV.notFound({ csrf: req.csrf }), 404);
-      res.set('Cache-Control', 'no-store');
-      req.base = `/s/${req.params.key}`;
-      next();
-    };
+  // Unguessable proof that this browser submitted request <id> (the done page is not enumerable).
+  const doneKey = (id) => crypto.createHmac('sha256', config.sessionSecret).update(`sales-done:${id}`).digest('base64url').slice(0, 22);
 
-    app.get('/s/:key', salesKey, (req, res) => send(res, SV.home({ csrf: req.csrf, base: req.base, projects: manifest.projects })));
+  // The rep flow, mounted under a path prefix ('' = public site root, '/s/:key' = the old secret link).
+  // home(req) is where "Sales tools" links point; base(req) prefixes every other link.
+  function mountFlow(prefix, guard) {
+    const home = (req) => req.base || '/';
+    app.get(prefix || '/', guard, (req, res) => send(res, SV.home({ csrf: req.csrf, base: req.base, projects: manifest.projects })));
 
-    app.get('/s/:key/dataroom', salesKey, (req, res) => {
+    app.get(`${prefix}/dataroom`, guard, (req, res) => {
       if (req.query.project && bySlug(String(req.query.project))) return res.redirect(`${req.base}/dataroom/${req.query.project}`);
-      send(res, SV.pickProject({ csrf: req.csrf, base: req.base, projects: manifest.projects }));
+      send(res, SV.pickProject({ csrf: req.csrf, base: req.base, home: home(req), projects: manifest.projects }));
     });
 
-    app.get('/s/:key/dataroom/:slug', salesKey, (req, res) => {
+    app.get(`${prefix}/dataroom/:slug`, guard, (req, res) => {
       const project = bySlug(req.params.slug);
       if (!project) return res.redirect(`${req.base}/dataroom`);
       send(res, SV.builder({ csrf: req.csrf, base: req.base, project, extras: manifest.extras, form: {} }));
     });
 
-    app.post('/s/:key/dataroom/:slug', salesKey, async (req, res) => {
+    app.post(`${prefix}/dataroom/:slug`, guard, async (req, res) => {
       const project = bySlug(req.params.slug);
       if (!project) return res.redirect(`${req.base}/dataroom`);
-      if (!allow(`sales:${req.ip}`, 40, 3600000)) return send(res, SV.message({ csrf: req.csrf, title: 'Slow down', text: 'Too many requests. Try again in a while.' }), 429);
+      // Abuse limits per IP: 10 per 10 minutes and 40 per hour (CSRF is checked globally).
+      if (!allow(`sales10:${req.ip}`, 10, 600000) || !allow(`sales:${req.ip}`, 40, 3600000)) {
+        return send(res, SV.message({ csrf: req.csrf, title: 'Slow down', text: 'Too many requests from here. Try again in a few minutes.' }), 429);
+      }
       const oneLine = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
-      const form = { company: String(req.body.company ?? '').slice(0, 200), rep_name: oneLine(req.body.rep_name, 80), note: oneLine(req.body.note, 1000), item: asArray(req.body.item).map(String) };
+      const form = { company: String(req.body.company ?? '').slice(0, 200), rep_name: oneLine(req.body.rep_name, 80), note: oneLine(req.body.note, 1000), item: asArray(req.body.item).map(String).slice(0, 2000) };
       const name = roomNameFor(form.company);
       const sel = resolveSelection(manifest, form.item);
       const error = name.error || (!sel.items.length ? 'Tick at least one folder or file.' : '');
@@ -157,15 +158,35 @@ export function mountSales(app, { db, config, send, log, mailer, allow, gate }) 
       sel.folderCount, sel.fileCount, req.ip || '', String(req.get('user-agent') || '').slice(0, 300));
       const id = Number(r.lastInsertRowid);
       await log('sales_request', { req, actorType: 'sales', actor: form.rep_name, detail: `#${id} ${name.roomName}: ${project.name}, ${sel.items.length} items, ${sel.fileCount} files` });
-      res.redirect(303, `${req.base}/done/${id}`);
+      res.redirect(303, `${req.base}/done/${id}?k=${doneKey(id)}`);
     });
 
-    app.get('/s/:key/done/:id', salesKey, async (req, res) => {
-      const row = await db.get('SELECT * FROM sales_requests WHERE id = ?', Number(req.params.id));
-      if (!row) return res.redirect(req.base);
+    app.get(`${prefix}/done/:id`, guard, async (req, res) => {
+      const id = Number(req.params.id);
+      const k = String(req.query.k || '');
+      const ok = k.length === 22 && crypto.timingSafeEqual(Buffer.from(k), Buffer.from(doneKey(id)));
+      const row = ok ? await db.get('SELECT * FROM sales_requests WHERE id = ?', id) : null;
+      if (!row) return send(res, SV.notFound({ csrf: req.csrf }), 404);
       const items = JSON.parse(row.items_json);
-      send(res, SV.done({ csrf: req.csrf, base: req.base, row, items, prompt: alfredPrompt(row, items) }));
+      send(res, SV.done({ csrf: req.csrf, base: req.base, home: home(req), row, items, prompt: alfredPrompt(row, items) }));
     });
+  }
+
+  // Public: anyone with the plain link, no login, no token. /start is a friendly alias.
+  const publicFlow = (req, res, next) => { res.set('Cache-Control', 'no-store'); req.base = ''; next(); };
+  mountFlow('', publicFlow);
+  app.get('/start', (req, res) => res.redirect('/'));
+
+  // Old secret link /s/<SALES_LINK_TOKEN>: still works so nothing already shared breaks.
+  if (wantKey) {
+    const salesKey = (req, res, next) => {
+      const got = crypto.createHash('sha256').update(String(req.params.key || '')).digest();
+      if (!crypto.timingSafeEqual(got, wantKey)) return send(res, SV.notFound({ csrf: req.csrf }), 404);
+      res.set('Cache-Control', 'no-store');
+      req.base = `/s/${req.params.key}`;
+      next();
+    };
+    mountFlow('/s/:key', salesKey);
   }
 
   // Brian's list of every request (password: OUTBOX_PASSWORD; open only in local dev).

@@ -24,8 +24,8 @@ export const home = ({ csrf, base, projects }) => page({ title: 'Sales', csrf, b
       <span class="muted small">${projectMeta(p)}</span></a>`)}
   </div>` });
 
-export const pickProject = ({ csrf, base, projects }) => page({ title: 'New DataRoom', csrf, body: html`
-  <p><a href="${base}">&larr; Sales tools</a></p>
+export const pickProject = ({ csrf, base, home = base || '/', projects }) => page({ title: 'New DataRoom', csrf, body: html`
+  <p><a href="${home}">&larr; Sales tools</a></p>
   <h1>New DataRoom</h1><p>Which project is it for?</p>
   <form method="get" action="${base}/dataroom" class="card">
     <div class="choices">${projects.map((p) => html`
@@ -77,7 +77,7 @@ const promptBox = (id, prompt, rows = 14) => html`<div class="prompt">
     <button type="button" data-copy="${id}">Copy to clipboard</button>
     <span class="muted small">If the button doesn't work, tap the box, select all and copy.</span></div>`;
 
-export const done = ({ csrf, base, row, items, prompt }) => page({ title: 'Request sent', csrf, body: html`
+export const done = ({ csrf, base, home = base || '/', row, items, prompt }) => page({ title: 'Request sent', csrf, body: html`
   <p class="ok">Done. Your request is saved and Brian has it.</p>
   <h1>${row.room_name}</h1>
   <dl class="record">
@@ -92,7 +92,7 @@ export const done = ({ csrf, base, row, items, prompt }) => page({ title: 'Reque
   <p>Copy this and paste it to Alfred so he builds the folder.</p>
   ${promptBox(`prompt-${row.id}`, prompt)}
   <script src="/static/copy.js"></script>
-  <p class="row"><a class="button secondary" href="${base}/dataroom">Make another DataRoom</a> <a href="${base}">Sales tools</a></p>` });
+  <p class="row"><a class="button secondary" href="${base}/dataroom">Make another DataRoom</a> <a href="${home}">Sales tools</a></p>` });
 
 const adminTabs = (active) => html`<p class="tabs"><a href="/admin/requests" class="${active === 'requests' ? 'on' : ''}">Requests</a><a href="/admin/prompts" class="${active === 'prompts' ? 'on' : ''}">Prompt for Data Room</a></p>`;
 

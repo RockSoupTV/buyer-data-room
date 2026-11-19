@@ -36,9 +36,80 @@ test('manifest: 3 projects (Wingate featured) + extras, every item has a Drive i
   for (const s of M.sections) for (const [, it] of s.index) assert.match(it.node.id, /^[A-Za-z0-9_-]{10,}$/);
 });
 
-test('sales path is off without SALES_LINK_TOKEN', async () => {
+test('secret link is off without SALES_LINK_TOKEN, but the public root works', async () => {
   const { app } = await setup();
   assert.equal((await request(app).get(`/s/${TOKEN}`)).status, 404);
+  const home = await request(app).get('/');
+  assert.equal(home.status, 200);
+  assert.match(home.text, /Sales tools/);
+});
+
+test('public flow at / with no login, token or password prompt', async (t) => {
+  const { app, ctx } = await setup({ NODE_ENV: 'production', DEMO_MODE: '1', SESSION_SECRET: 's'.repeat(40), BASE_URL: 'http://localhost:3999',
+    OUTBOX_PASSWORD: PW, TRUST_PROXY: '0' });
+  const rep = actor(app);
+  let doneUrl, id;
+  const noBasic = (r) => assert.ok(!r.headers['www-authenticate'], 'no HTTP Basic prompt');
+
+  await t.test('/ and /start land on the rep home', async () => {
+    const r = await rep.get('/');
+    assert.equal(r.status, 200); noBasic(r);
+    assert.match(r.text, /Sales tools/);
+    assert.match(r.text, /href="\/dataroom"/);
+    assert.match(r.text, /tile featured" href="\/dataroom\/wingate"/);
+    const s = await rep.get('/start');
+    assert.equal(s.status, 302);
+    assert.equal(s.headers.location, '/');
+  });
+
+  await t.test('picker -> checklist -> submit -> confirmation with prompt', async () => {
+    const pick = await rep.get('/dataroom');
+    assert.equal(pick.status, 200); noBasic(pick);
+    assert.match(pick.text, /value="wingate" checked/);
+    assert.match(pick.text, /href="\/">&larr; Sales tools/);
+    const b = await rep.get('/dataroom/wingate');
+    assert.equal(b.status, 200); noBasic(b);
+    assert.match(b.text, /action="\/dataroom\/wingate"/);
+    const env = folder('wingate', 'Environmental Reports');
+    const r = await rep.post('/dataroom/wingate', { company: 'Contoso', item: [env.key] });
+    assert.equal(r.status, 303); noBasic(r);
+    doneUrl = r.headers.location;
+    assert.match(doneUrl, /^\/done\/\d+\?k=[A-Za-z0-9_-]{22}$/);
+    id = Number(doneUrl.match(/done\/(\d+)/)[1]);
+    const d = await rep.get(doneUrl);
+    assert.equal(d.status, 200); noBasic(d);
+    assert.match(d.text, /<h1>Contoso DataRoom<\/h1>/);
+    assert.match(d.text, /Client: Contoso data room/);
+    assert.match(d.text, /data-copy="prompt-/);
+    assert.doesNotMatch(d.text, /\/delete/, 'no delete on the public page');
+  });
+
+  await t.test('confirmation pages are not enumerable', async () => {
+    assert.equal((await rep.get(`/done/${id}`)).status, 404);
+    assert.equal((await rep.get(`/done/${id}?k=${'A'.repeat(22)}`)).status, 404);
+    assert.equal((await rep.get(`/done/${id + 1}?k=${doneUrl.split('k=')[1]}`)).status, 404);
+  });
+
+  await t.test('admin pages stay locked; delete stays admin-only', async () => {
+    for (const u of ['/admin/prompts', '/admin/requests', '/admin/requests.json', '/dev/outbox']) assert.equal((await request(app).get(u)).status, 401, u);
+    assert.equal((await rep.post(`/admin/prompts/${id}/delete`, {})).status, 401);
+    const row = await ctx.db.get('SELECT prompt_deleted_at FROM sales_requests WHERE id = ?', id);
+    assert.equal(row.prompt_deleted_at, null);
+  });
+
+  await t.test('per-IP rate limit on submit', async () => {
+    const env = folder('wingate', 'Environmental Reports');
+    let last;
+    for (let i = 0; i < 10; i++) last = await rep.post('/dataroom/wingate', { company: `Rate ${i}`, item: [env.key] });
+    assert.equal(last.status, 429, '10 per 10 minutes (1 already used above)');
+  });
+
+  await t.test('team sign-in pages still work', async () => {
+    assert.equal((await rep.get('/staff/login')).status, 200);
+    const a = await rep.get('/app');
+    assert.equal(a.status, 302);
+    assert.equal(a.headers.location, '/staff/login');
+  });
 });
 
 test('sales link flow', async (t) => {
@@ -98,7 +169,7 @@ test('sales link flow', async (t) => {
       item: [env.key, childOfEnv.key, loose.key, fiber.key, logo.key, 'bogus~f~x'],
     });
     assert.equal(r.status, 303);
-    id = Number(r.headers.location.split('/').pop());
+    id = Number(r.headers.location.match(/done\/(\d+)/)[1]);
     const done = await rep.get(r.headers.location);
     assert.match(done.text, /Microsoft DataRoom/);
     assert.match(done.text, /Brian has it/);

@@ -203,7 +203,7 @@ export async function createApp(config, { storage, mailer, db } = {}) {
     next();
   };
 
-  app.get('/', async (req, res) => res.redirect(await staffFromReq(req) ? '/app' : '/staff/login'));
+  // The site root (/) is the public sales flow (src/sales.js). Team members go to /app or /staff/login.
   app.get('/staff/login', async (req, res) => send(res, V.staffLogin({ csrf: req.csrf })));
 
   app.post('/staff/login', async (req, res) => {
