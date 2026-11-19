@@ -23,6 +23,8 @@ export function loadConfig(env = process.env) {
     production,
     demoMode,
     outboxPassword,
+    // Unguessable path segment for the no-login sales path (/s/<token>). Unset or short = sales path off.
+    salesLinkToken: (env.SALES_LINK_TOKEN || '').length >= 24 ? env.SALES_LINK_TOKEN : '',
     port: Number(env.PORT || 3000),
     baseUrl,
     secureCookies: baseUrl.startsWith('https://'),
@@ -44,6 +46,7 @@ export function loadConfig(env = process.env) {
     quietOutbox: env.QUIET_OUTBOX === '1',
     defaultExpiryDays: Number(env.DEFAULT_ROOM_DAYS || 30),
     resendApiKey: env.RESEND_API_KEY || '',
+    manifestPath: env.MANIFEST_PATH || '',
     resendApiUrl: env.RESEND_API_URL || '',
     mailFrom: env.MAIL_FROM || '',
     adminEmails: (env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),

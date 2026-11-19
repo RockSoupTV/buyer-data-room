@@ -10,6 +10,7 @@ import { DEFAULT_NDA_BODY, DEFAULT_NDA_LABEL, renderNda, sha256 } from './nda.js
 import { watermark } from './watermark.js';
 import { ndaPdf } from './nda-pdf.js';
 import * as V from './views.js';
+import { mountSales } from './sales.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PDFJS = path.join(ROOT, 'node_modules', 'pdfjs-dist');
@@ -541,22 +542,27 @@ export async function createApp(config, { storage, mailer, db } = {}) {
     res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${fname}.pdf"`, 'Cache-Control': 'no-store, private' }).send(pdf);
   });
 
-  // ---------- test mode: local outbox (MAIL=console only; never in production) ----------
-  // If OUTBOX_PASSWORD is set, the outbox needs HTTP Basic auth (any user name, that password).
+  // Password gate (HTTP Basic, any user name, OUTBOX_PASSWORD) for the test outbox and the sales
+  // request list. With no password set it is open, which only happens in local dev.
+  const want = config.outboxPassword ? crypto.createHash('sha256').update(config.outboxPassword).digest() : null;
+  const gate = (req, res, next) => {
+    if (!want) return next();
+    const m = /^Basic\s+(.+)$/i.exec(req.get('authorization') || '');
+    let pass = '';
+    if (m) { const dec = Buffer.from(m[1], 'base64').toString('utf8'); pass = dec.slice(dec.indexOf(':') + 1); }
+    const got = crypto.createHash('sha256').update(pass).digest();
+    if (m && crypto.timingSafeEqual(got, want)) return next();
+    res.set('WWW-Authenticate', 'Basic realm="data room admin", charset="UTF-8"').status(401).type('text').send('Password required');
+  };
+
+  // ---------- test mode: local outbox (MAIL=console only) ----------
   // In production it is only mounted in DEMO_MODE and only with a password.
   if (mailer.readOutbox && (!config.production || (config.demoMode && config.outboxPassword))) {
-    const want = config.outboxPassword ? crypto.createHash('sha256').update(config.outboxPassword).digest() : null;
-    const outboxGate = (req, res, next) => {
-      if (!want) return next();
-      const m = /^Basic\s+(.+)$/i.exec(req.get('authorization') || '');
-      let pass = '';
-      if (m) { const dec = Buffer.from(m[1], 'base64').toString('utf8'); pass = dec.slice(dec.indexOf(':') + 1); }
-      const got = crypto.createHash('sha256').update(pass).digest();
-      if (m && crypto.timingSafeEqual(got, want)) return next();
-      res.set('WWW-Authenticate', 'Basic realm="test outbox", charset="UTF-8"').status(401).type('text').send('Password required');
-    };
-    app.get('/dev/outbox', outboxGate, async (req, res) => send(res, V.outbox({ messages: mailer.readOutbox().reverse(), csrf: req.csrf })));
+    app.get('/dev/outbox', gate, async (req, res) => send(res, V.outbox({ messages: mailer.readOutbox().reverse(), csrf: req.csrf })));
   }
+
+  // ---------- sales link (/s/<token>) + /admin/requests ----------
+  mountSales(app, { db, config, send, log, mailer, allow, gate });
 
   // ---------- buyer ----------
   const BUYER_COOKIE = 'dr_buyer';

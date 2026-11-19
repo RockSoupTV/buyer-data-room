@@ -14,6 +14,15 @@ no real email sent, no real Google Drive touched. The old Life App was not touch
 - Free-tier caveat: mock Drive files and the outbox live on the service's temporary disk, so they reset whenever the service sleeps or restarts; rooms in Postgres survive but their mock document copies do not. Fine for a demo; real Drive fixes this.
 - Verified on the live URL with a scripted HTTP walk-through (all steps pass): /workspace/dr-verify/.
 
+## SALES LINK (Nov 19, 2026, Brian by voice)
+- No-login path behind an unguessable link: /s/<SALES_LINK_TOKEN> (token only in Render env + DEPLOY-SECRETS.txt).
+- Landing (The Hill, Wingate = example, Domes) -> DataRoom -> pick project (Wingate preselected) -> checklist of the REAL Drive folder/file names
+  (manifest/projects.json, read-only snapshot; the chosen project open first, extras below: Sheridan, Zyscovich, DUE-DILIGENCE CHECKLIST, The hill logo)
+  -> tick whole folders or single files -> client company (room = "<Company> DataRoom"), optional rep name + note -> saved to Postgres -> confirmation page.
+- Nothing is assembled, stored, uploaded or emailed. No Drive API in the app. Brian reads requests at /admin/requests (copyable plain-text summary each)
+  and /admin/requests.json[?since_id=N], both behind OUTBOX_PASSWORD (HTTP Basic). Every item carries its Drive id + link.
+- Refresh the manifest: save Drive listings and run `npm run manifest -- --from-raw <dirs>`, or `--live` with read-only Google credentials; commit; redeploy.
+
 ## Done
 - Hobson's starter code (data-room-code.txt, Nov 19 email) split into files and fixed:
   - Needed Node 22.13+ (node:sqlite, pdfjs-dist 6, googleapis). Local Node 22 at /workspace/tools/node22.

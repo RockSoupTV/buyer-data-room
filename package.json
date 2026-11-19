@@ -14,7 +14,8 @@
     "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 test/*.test.js",
     "screenshots": "node --disable-warning=ExperimentalWarning scripts/screenshots.js",
     "test:pg": "TEST_DB=pg-mem node --disable-warning=ExperimentalWarning --test --test-concurrency=1 test/*.test.js",
-    "start:demo": "node --disable-warning=ExperimentalWarning scripts/seed-demo.js && node --disable-warning=ExperimentalWarning src/server.js"
+    "start:demo": "node --disable-warning=ExperimentalWarning scripts/seed-demo.js && node --disable-warning=ExperimentalWarning src/server.js",
+    "manifest": "node scripts/build-manifest.js"
   },
   "dependencies": {
     "@googleapis/drive": "^27.1.0",

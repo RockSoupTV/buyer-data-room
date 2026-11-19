@@ -56,3 +56,32 @@ dl.record dt { font-weight:600; } dl.record dd { margin:0; word-break:break-word
   th, td { padding:6px 8px; }
 }
 nav button.link { color:#e5e7eb; font-size:15px; }
+/* ---------- sales path ---------- */
+.sales-hero { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; margin:10px 0 6px; }
+.button.big { font-size:1.15rem; padding:14px 28px; }
+.tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; }
+.tile { display:grid; gap:4px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; text-decoration:none; color:var(--ink); }
+.tile:hover { border-color:var(--blue); }
+.tile.featured, .choice.featured { border:2px solid var(--blue); background:#f5f8ff; }
+.tile-name { font-size:1.15rem; font-weight:700; }
+.choices { display:grid; gap:10px; }
+.choice { display:flex; gap:10px; align-items:flex-start; font-weight:400; border:1px solid var(--line); border-radius:10px; padding:12px; background:#fff; }
+.choice input { width:auto; margin-top:4px; transform:scale(1.2); }
+.roomname { margin:0; }
+.tree { display:grid; gap:6px; }
+details.folder { border:1px solid var(--line); border-radius:8px; background:#fff; }
+details.folder > summary { display:flex; align-items:center; gap:8px; padding:8px 10px; cursor:pointer; list-style:none; }
+details.folder > summary::-webkit-details-marker { display:none; }
+details.folder > summary::before { content:"\25B8"; color:var(--muted); width:1em; }
+details.folder[open] > summary::before { content:"\25BE"; }
+.frow { flex:1; font-weight:600; } .fname { word-break:break-word; }
+.count { white-space:nowrap; }
+.children { display:grid; gap:6px; padding:4px 10px 10px 28px; }
+label.check.file { font-size:15px; word-break:break-word; }
+.loose { display:grid; gap:6px; padding:6px 2px; }
+.sticky-submit { position:sticky; bottom:0; background:#fff; border-top:1px solid var(--line); padding:10px 0 4px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+ul.sel li { word-break:break-word; }
+.card.req h2 { margin:0; }
+details.folder.section { border-width:2px; }
+textarea.summary { font:13px/1.45 ui-monospace, Menlo, Consolas, monospace; margin:8px 0; }
+.tile .badge { justify-self:start; }

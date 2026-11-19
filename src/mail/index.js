@@ -30,7 +30,7 @@ class OutboxMailer {
   }
 }
 
-class ResendMailer {
+export class ResendMailer {
   constructor(config) {
     if (!config.resendApiKey) throw new Error('RESEND_API_KEY is required for MAIL=resend');
     if (!config.mailFrom) throw new Error('MAIL_FROM is required for MAIL=resend');

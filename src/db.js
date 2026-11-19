@@ -168,6 +168,24 @@ CREATE TABLE IF NOT EXISTS room_files (
   PRIMARY KEY (room_id, document_id)
 );
 
+-- Sales-link DataRoom requests: a rep ticks folders/files from a project's Drive checklist
+-- (manifest/projects.json) for a client company. Saved here and listed at /admin/requests.
+CREATE TABLE IF NOT EXISTS sales_requests (
+  id INTEGER PRIMARY KEY,
+  created_at TEXT NOT NULL,
+  project_slug TEXT NOT NULL,
+  project_name TEXT NOT NULL,
+  company TEXT NOT NULL,
+  room_name TEXT NOT NULL,
+  rep_name TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',
+  items_json TEXT NOT NULL,
+  folder_count INTEGER NOT NULL DEFAULT 0,
+  file_count INTEGER NOT NULL DEFAULT 0,
+  ip TEXT,
+  user_agent TEXT
+);
+
 CREATE INDEX IF NOT EXISTS idx_events_room ON events(room_id, at);
 CREATE INDEX IF NOT EXISTS idx_events_at ON events(at);
 CREATE INDEX IF NOT EXISTS idx_docs_job ON documents(job_id, present);
@@ -178,7 +196,7 @@ CREATE INDEX IF NOT EXISTS idx_codes_email ON codes(email, purpose, created_at);
 // Postgres: same tables, with SERIAL ids.
 const SCHEMA_PG = SCHEMA_SQLITE.replace(/id INTEGER PRIMARY KEY,/g, 'id SERIAL PRIMARY KEY,');
 // Tables whose INSERTs return a numeric id (Postgres needs RETURNING id for that).
-const SERIAL_TABLES = new Set(['staff', 'nda_versions', 'jobs', 'documents', 'rooms', 'codes', 'nda_acceptances', 'events']);
+const SERIAL_TABLES = new Set(['staff', 'nda_versions', 'jobs', 'documents', 'rooms', 'codes', 'nda_acceptances', 'events', 'sales_requests']);
 
 export const now = () => new Date().toISOString();
 

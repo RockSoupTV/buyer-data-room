@@ -35,6 +35,8 @@ services:
         generateValue: true
       - key: OUTBOX_PASSWORD
         sync: false
+      - key: SALES_LINK_TOKEN
+        sync: false
       - key: DATABASE_URL
         fromDatabase:
           name: buyer-data-room-db
