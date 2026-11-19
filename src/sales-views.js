@@ -15,11 +15,11 @@ const withClient = (url, client) => (client ? `${url}?client=${encodeURIComponen
 
 // Step 1 of the rep flow: an empty client-name box with a static "data room" label after it.
 export const home = ({ csrf, base, error, client = '' }) => page({ title: 'New data room', csrf, body: html`
-  <h1>New data room</h1>
-  <p class="muted">Who is the data room for? Type the client's name.</p>
+  <h1>Welcome. Let's set up a data room.</h1>
+  <p class="muted">Type your client's name, pick the project, then tick what they need. Brian gets the request.</p>
   ${error ? html`<p class="error">${error}</p>` : ''}
   <form method="get" action="${base}/dataroom" class="card" id="client-step">
-    <label for="client">Client name</label>
+    <label for="client">Client's name</label>
     <div class="client-row"><input id="client" name="client" required minlength="2" maxlength="80" value="${client}" autocomplete="off" autofocus data-client><span class="dr-label">data room</span></div>
     <button>Next</button></form>` });
 

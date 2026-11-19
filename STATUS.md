@@ -14,7 +14,8 @@ no real email sent, no real Google Drive touched. The old Life App was not touch
 - Free-tier caveat: mock Drive files and the outbox live on the service's temporary disk, so they reset whenever the service sleeps or restarts; rooms in Postgres survive but their mock document copies do not. Fine for a demo; real Drive fixes this.
 - Verified on the live URL with a scripted HTTP walk-through (all steps pass): /workspace/dr-verify/.
 
-## REP CONFIRMATION + BRIAN'S JOBS (Nov 19, 2026, 5:44 PM)
+## REP CONFIRMATION + BRIAN'S JOBS (Nov 19, 2026, 5:44 PM; greeting 5:47 PM)
+- Step 1 reads "Welcome. Let's set up a data room." with the box labelled "Client's name" (addresses the rep).
 - Rep confirmation shows only "<Client> data room" + "Message sent to Brian. Please text or call him to make sure he's on it." No prompt, no Copy. Keys/404 unchanged.
 - Admin tab "Prompt for Data Room" renamed "Brian's Jobs": list of jobs (name, project, time); tap to open prompt + Copy + Delete (soft-hide).
   Paths: /admin/prompts and alias /admin/brians-jobs. NOT /admin/jobs: that path is already the demo flow's staff Jobs page.

@@ -57,6 +57,8 @@ test('public flow at / with no login, token or password prompt', async (t) => {
     assert.match(r.text, /<form method="get" action="\/dataroom"[^>]*id="client-step"/);
     assert.match(r.text, /<input id="client" name="client" required[^>]* value=""[^>]*><span class="dr-label">data room<\/span>/);
     assert.doesNotMatch(r.text, /placeholder=/, 'no prefill');
+    assert.match(r.text, /<h1>Welcome\. Let(&#39;|')s set up a data room\.<\/h1>/);
+    assert.match(r.text, /<label for="client">Client(&#39;|')s name<\/label>/);
     assert.doesNotMatch(r.text, /name="project"/, 'project picker comes after the client name');
     assert.equal((await rep.get('/dataroom')).headers.location, '/', 'picker without a client goes back to step 1');
     assert.equal((await rep.get('/dataroom/wingate')).headers.location, '/', 'checklist without a client goes back to step 1');
