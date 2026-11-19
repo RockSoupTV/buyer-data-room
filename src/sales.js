@@ -127,17 +127,26 @@ export function mountSales(app, { db, config, send, log, mailer, allow, gate }) 
   // home(req) is where "Sales tools" links point; base(req) prefixes every other link.
   function mountFlow(prefix, guard) {
     const home = (req) => req.base || '/';
-    app.get(prefix || '/', guard, (req, res) => send(res, SV.home({ csrf: req.csrf, base: req.base, projects: manifest.projects })));
+    const clientOf = (req) => String(req.query.client ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+    const withClient = (url, client) => `${url}?client=${encodeURIComponent(client)}`;
+    // Step 1: client name. Step 2: project picker. Step 3: checklist (client carried through).
+    app.get(prefix || '/', guard, (req, res) => send(res, SV.home({ csrf: req.csrf, base: req.base })));
 
     app.get(`${prefix}/dataroom`, guard, (req, res) => {
-      if (req.query.project && bySlug(String(req.query.project))) return res.redirect(`${req.base}/dataroom/${req.query.project}`);
-      send(res, SV.pickProject({ csrf: req.csrf, base: req.base, home: home(req), projects: manifest.projects }));
+      const client = clientOf(req);
+      if (!client) return res.redirect(home(req));
+      const name = roomNameFor(client);
+      if (name.error) return send(res, SV.home({ csrf: req.csrf, base: req.base, error: name.error, client }), 400);
+      if (req.query.project && bySlug(String(req.query.project))) return res.redirect(withClient(`${req.base}/dataroom/${req.query.project}`, name.company));
+      send(res, SV.pickProject({ csrf: req.csrf, base: req.base, home: home(req), client: name.company, projects: manifest.projects }));
     });
 
     app.get(`${prefix}/dataroom/:slug`, guard, (req, res) => {
       const project = bySlug(req.params.slug);
-      if (!project) return res.redirect(`${req.base}/dataroom`);
-      send(res, SV.builder({ csrf: req.csrf, base: req.base, project, extras: manifest.extras, form: {} }));
+      const client = clientOf(req);
+      if (!client) return res.redirect(home(req));
+      if (!project) return res.redirect(withClient(`${req.base}/dataroom`, client));
+      send(res, SV.builder({ csrf: req.csrf, base: req.base, project, extras: manifest.extras, form: { company: client } }));
     });
 
     app.post(`${prefix}/dataroom/:slug`, guard, async (req, res) => {

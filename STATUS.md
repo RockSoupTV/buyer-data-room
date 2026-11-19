@@ -14,6 +14,11 @@ no real email sent, no real Google Drive touched. The old Life App was not touch
 - Free-tier caveat: mock Drive files and the outbox live on the service's temporary disk, so they reset whenever the service sleeps or restarts; rooms in Postgres survive but their mock document copies do not. Fine for a demo; real Drive fixes this.
 - Verified on the live URL with a scripted HTTP walk-through (all steps pass): /workspace/dr-verify/.
 
+## CLIENT NAME FIRST (Nov 19, 2026, 5:32 PM)
+- Step 1 of the rep flow (/, /start, /s/<token>) is an empty client-name box with a static "data room" label after it.
+  Then project picker, then checklist (client name carried via ?client= and prefilled), submit, confirmation.
+  Picker/checklist without a client name go back to step 1. Stored room name format unchanged ("<Client> DataRoom").
+
 ## PUBLIC SALES FLOW (Nov 19, 2026, 5:26 PM, Brian by voice)
 - The rep flow is now public at the site root: https://buyer-data-room.onrender.com/ (alias /start). No login, token or password.
   The old secret link /s/<SALES_LINK_TOKEN> still works. Confirmation pages need an unguessable ?k= key (not enumerable).

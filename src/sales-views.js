@@ -11,23 +11,23 @@ export const message = ({ csrf, title, text }) => page({ title, csrf, body: html
 
 const projectMeta = (p) => (p.placeholder ? 'Folder list not loaded yet' : [p.counts.folders ? plural(p.counts.folders, 'folder') : '', plural(p.counts.files, 'file')].filter(Boolean).join(' · '));
 
-export const home = ({ csrf, base, projects }) => page({ title: 'Sales', csrf, body: html`
-  <div class="sales-hero">
-    <h1>Sales tools</h1>
-    <p class="muted">Put together a DataRoom for a client. Pick a project, tick what they need, and Brian gets the request.</p>
-    <a class="button big" href="${base}/dataroom">DataRoom</a>
-  </div>
-  <h2>Projects</h2>
-  <div class="tiles">${projects.map((p) => html`
-    <a class="tile ${p.featured ? 'featured' : ''}" href="${base}/dataroom/${p.slug}">
-      <span class="tile-name">${p.name}</span>${p.featured ? html`<span class="badge b-approved">Example</span>` : ''}
-      <span class="muted small">${projectMeta(p)}</span></a>`)}
-  </div>` });
+const withClient = (url, client) => (client ? `${url}?client=${encodeURIComponent(client)}` : url);
 
-export const pickProject = ({ csrf, base, home = base || '/', projects }) => page({ title: 'New DataRoom', csrf, body: html`
-  <p><a href="${home}">&larr; Sales tools</a></p>
-  <h1>New DataRoom</h1><p>Which project is it for?</p>
+// Step 1 of the rep flow: an empty client-name box with a static "data room" label after it.
+export const home = ({ csrf, base, error, client = '' }) => page({ title: 'New data room', csrf, body: html`
+  <h1>New data room</h1>
+  <p class="muted">Who is the data room for? Type the client's name.</p>
+  ${error ? html`<p class="error">${error}</p>` : ''}
+  <form method="get" action="${base}/dataroom" class="card" id="client-step">
+    <label for="client">Client name</label>
+    <div class="client-row"><input id="client" name="client" required minlength="2" maxlength="80" value="${client}" autocomplete="off" autofocus data-client><span class="dr-label">data room</span></div>
+    <button>Next</button></form>` });
+
+export const pickProject = ({ csrf, base, home = base || '/', client, projects }) => page({ title: 'New data room', csrf, body: html`
+  <p><a href="${home}">&larr; Change client</a></p>
+  <h1>${client} data room</h1><p>Which project is it for?</p>
   <form method="get" action="${base}/dataroom" class="card">
+    <input type="hidden" name="client" value="${client}">
     <div class="choices">${projects.map((p) => html`
       <label class="choice ${p.featured ? 'featured' : ''}"><input type="radio" name="project" value="${p.slug}" ${p.featured ? 'checked' : ''}>
         <span><b>${p.name}</b>${p.featured ? html` <span class="badge b-approved">Example</span>` : ''}<br><span class="muted small">${projectMeta(p)}</span></span></label>`)}
@@ -48,12 +48,12 @@ const sectionNode = (sec, checked, open) => (sec.placeholder
 export const builder = ({ csrf, base, project, extras, form, error }) => {
   const checked = new Set(form.item || []);
   return page({ title: `${project.name} DataRoom`, csrf, body: html`
-  <p><a href="${base}/dataroom">&larr; Change project</a></p>
+  <p><a href="${withClient(`${base}/dataroom`, form.company)}">&larr; Change project</a></p>
   <h1>${project.name}: new DataRoom</h1>
   <p class="muted">Tick a whole folder or single files. Tap a folder name to open it.</p>
   ${error ? html`<p class="error">${error}</p>` : ''}
   <form method="post" action="${base}/dataroom/${project.slug}" class="card" id="builder">${csrfField(csrf)}
-    <label>Client company<input name="company" required maxlength="80" value="${form.company || ''}" placeholder="e.g. Microsoft" autocomplete="organization" data-company></label>
+    <label>Client<input name="company" required maxlength="80" value="${form.company || ''}" autocomplete="off" data-company></label>
     <p class="roomname">DataRoom name: <b data-roomname>${form.company ? `${String(form.company).trim()} DataRoom` : '<Company> DataRoom'}</b></p>
     <h2>${project.name} files</h2>
     <div class="tree">${sectionNode(project, checked, true)}</div>
@@ -92,7 +92,7 @@ export const done = ({ csrf, base, home = base || '/', row, items, prompt }) => 
   <p>Copy this and paste it to Alfred so he builds the folder.</p>
   ${promptBox(`prompt-${row.id}`, prompt)}
   <script src="/static/copy.js"></script>
-  <p class="row"><a class="button secondary" href="${base}/dataroom">Make another DataRoom</a> <a href="${home}">Sales tools</a></p>` });
+  <p class="row"><a class="button secondary" href="${home}">Make another data room</a></p>` });
 
 const adminTabs = (active) => html`<p class="tabs"><a href="/admin/requests" class="${active === 'requests' ? 'on' : ''}">Requests</a><a href="/admin/prompts" class="${active === 'prompts' ? 'on' : ''}">Prompt for Data Room</a></p>`;
 

@@ -41,7 +41,7 @@ test('secret link is off without SALES_LINK_TOKEN, but the public root works', a
   assert.equal((await request(app).get(`/s/${TOKEN}`)).status, 404);
   const home = await request(app).get('/');
   assert.equal(home.status, 200);
-  assert.match(home.text, /Sales tools/);
+  assert.match(home.text, /name="client"/);
 });
 
 test('public flow at / with no login, token or password prompt', async (t) => {
@@ -51,25 +51,35 @@ test('public flow at / with no login, token or password prompt', async (t) => {
   let doneUrl, id;
   const noBasic = (r) => assert.ok(!r.headers['www-authenticate'], 'no HTTP Basic prompt');
 
-  await t.test('/ and /start land on the rep home', async () => {
+  await t.test('/ and /start open the client-name screen first (empty box + static "data room" label)', async () => {
     const r = await rep.get('/');
     assert.equal(r.status, 200); noBasic(r);
-    assert.match(r.text, /Sales tools/);
-    assert.match(r.text, /href="\/dataroom"/);
-    assert.match(r.text, /tile featured" href="\/dataroom\/wingate"/);
+    assert.match(r.text, /<form method="get" action="\/dataroom"[^>]*id="client-step"/);
+    assert.match(r.text, /<input id="client" name="client" required[^>]* value=""[^>]*><span class="dr-label">data room<\/span>/);
+    assert.doesNotMatch(r.text, /placeholder=/, 'no prefill');
+    assert.doesNotMatch(r.text, /name="project"/, 'project picker comes after the client name');
+    assert.equal((await rep.get('/dataroom')).headers.location, '/', 'picker without a client goes back to step 1');
+    assert.equal((await rep.get('/dataroom/wingate')).headers.location, '/', 'checklist without a client goes back to step 1');
+    const bad = await rep.get('/dataroom?client=x');
+    assert.equal(bad.status, 400); assert.match(bad.text, /too short/);
     const s = await rep.get('/start');
     assert.equal(s.status, 302);
     assert.equal(s.headers.location, '/');
   });
 
   await t.test('picker -> checklist -> submit -> confirmation with prompt', async () => {
-    const pick = await rep.get('/dataroom');
+    const pick = await rep.get('/dataroom?client=Contoso');
     assert.equal(pick.status, 200); noBasic(pick);
     assert.match(pick.text, /value="wingate" checked/);
-    assert.match(pick.text, /href="\/">&larr; Sales tools/);
-    const b = await rep.get('/dataroom/wingate');
+    assert.match(pick.text, /<input type="hidden" name="client" value="Contoso">/);
+    assert.match(pick.text, /href="\/">&larr; Change client/);
+    const go = await rep.get('/dataroom?client=Contoso&project=wingate');
+    assert.equal(go.headers.location, '/dataroom/wingate?client=Contoso');
+    const b = await rep.get(go.headers.location);
     assert.equal(b.status, 200); noBasic(b);
     assert.match(b.text, /action="\/dataroom\/wingate"/);
+    assert.match(b.text, /name="company" required[^>]* value="Contoso"/, 'client carried through, prefilled');
+    assert.match(b.text, /<b data-roomname>Contoso DataRoom<\/b>/);
     const env = folder('wingate', 'Environmental Reports');
     const r = await rep.post('/dataroom/wingate', { company: 'Contoso', item: [env.key] });
     assert.equal(r.status, 303); noBasic(r);
@@ -121,25 +131,27 @@ test('sales link flow', async (t) => {
     assert.equal((await rep.get('/s/not-the-right-token-at-all-xxxxxxxx')).status, 404);
   });
 
-  await t.test('landing offers The Hill, Wingate (example) and Domes, plus DataRoom', async () => {
+  await t.test('secret link opens the client-name screen first', async () => {
     const r = await rep.get(base);
     assert.equal(r.status, 200);
-    for (const n of ['The Hill', 'Wingate', 'Domes', 'DataRoom']) assert.ok(r.text.includes(n), n);
-    assert.match(r.text, /tile featured" href="[^"]+\/dataroom\/wingate"/);
+    assert.ok(r.text.includes(`action="${base}/dataroom"`));
+    assert.match(r.text, /name="client"[^>]* value=""[^>]*><span class="dr-label">data room<\/span>/);
     assert.equal(r.headers['cache-control'], 'no-store');
   });
 
-  await t.test('DataRoom -> project picker with Wingate preselected', async () => {
-    const r = await rep.get(`${base}/dataroom`);
+  await t.test('client name -> project picker (The Hill, Wingate preselected, Domes)', async () => {
+    const r = await rep.get(`${base}/dataroom?client=Microsoft`);
+    for (const n of ['The Hill', 'Wingate', 'Domes']) assert.ok(r.text.includes(n), n);
     assert.match(r.text, /value="wingate" checked/);
-    const go = await rep.get(`${base}/dataroom?project=wingate`);
+    const go = await rep.get(`${base}/dataroom?client=Microsoft&project=wingate`);
     assert.equal(go.status, 302);
-    assert.equal(go.headers.location, `${base}/dataroom/wingate`);
+    assert.equal(go.headers.location, `${base}/dataroom/wingate?client=Microsoft`);
   });
 
   await t.test('checklist shows the real Drive names, project open first, extras below, no Drive links', async () => {
-    const r = await rep.get(`${base}/dataroom/wingate`);
+    const r = await rep.get(`${base}/dataroom/wingate?client=Microsoft`);
     assert.equal(r.status, 200);
+    assert.match(r.text, /name="company"[^>]* value="Microsoft"/);
     assert.ok(r.text.includes('Environmental Reports'));
     assert.ok(r.text.includes('Project Greenlit Incentives Overview.pdf'));
     assert.ok(r.text.indexOf('Wingate DATA Room') < r.text.indexOf('Extras'));
