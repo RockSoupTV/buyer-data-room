@@ -176,8 +176,7 @@ export function mountSales(app, { db, config, send, log, mailer, allow, gate }) 
       const ok = k.length === 22 && crypto.timingSafeEqual(Buffer.from(k), Buffer.from(doneKey(id)));
       const row = ok ? await db.get('SELECT * FROM sales_requests WHERE id = ?', id) : null;
       if (!row) return send(res, SV.notFound({ csrf: req.csrf }), 404);
-      const items = JSON.parse(row.items_json);
-      send(res, SV.done({ csrf: req.csrf, base: req.base, home: home(req), row, items, prompt: alfredPrompt(row, items) }));
+      send(res, SV.done({ csrf: req.csrf, row }));
     });
   }
 
@@ -206,10 +205,10 @@ export function mountSales(app, { db, config, send, log, mailer, allow, gate }) 
       res.set('Cache-Control', 'no-store');
       send(res, SV.requests({ csrf: req.csrf, rows: rows.map(parse) }));
     });
-    // "Prompt for Data Room" tab: one ready-to-paste Alfred prompt per request, with Copy and
+    // "Brian's Jobs" tab (/admin/prompts, alias /admin/brians-jobs; /admin/jobs is the demo's staff page): one ready-to-paste Alfred prompt per request, with Copy and
     // Delete. Delete only hides the prompt here (prompt_deleted_at); the request itself stays and
     // /admin/requests + the JSON export keep showing it.
-    app.get('/admin/prompts', gate, async (req, res) => {
+    app.get(['/admin/prompts', '/admin/brians-jobs'], gate, async (req, res) => {
       const rows = await db.all('SELECT * FROM sales_requests WHERE prompt_deleted_at IS NULL ORDER BY id DESC LIMIT 500');
       res.set('Cache-Control', 'no-store');
       send(res, SV.prompts({ csrf: req.csrf, rows: rows.map(parse), flash: req.query.ok ? String(req.query.ok).slice(0, 100) : '' }));
@@ -218,7 +217,7 @@ export function mountSales(app, { db, config, send, log, mailer, allow, gate }) 
       const id = Number(req.params.id);
       const r = await db.run('UPDATE sales_requests SET prompt_deleted_at = ? WHERE id = ? AND prompt_deleted_at IS NULL', now(), id);
       if (r.changes) await log('sales_prompt_deleted', { req, actorType: 'admin', actor: 'admin', detail: `prompt for request #${id}` });
-      res.redirect(303, `/admin/prompts?ok=${encodeURIComponent(r.changes ? `Prompt for request #${id} deleted.` : 'Nothing to delete.')}`);
+      res.redirect(303, `/admin/prompts?ok=${encodeURIComponent(r.changes ? `Job for request #${id} deleted.` : 'Nothing to delete.')}`);
     });
 
     // JSON export for scripts: GET /admin/requests.json[?since_id=N] (same password, HTTP Basic).

@@ -77,37 +77,26 @@ const promptBox = (id, prompt, rows = 14) => html`<div class="prompt">
     <button type="button" data-copy="${id}">Copy to clipboard</button>
     <span class="muted small">If the button doesn't work, tap the box, select all and copy.</span></div>`;
 
-export const done = ({ csrf, base, home = base || '/', row, items, prompt }) => page({ title: 'Request sent', csrf, body: html`
-  <p class="ok">Done. Your request is saved and Brian has it.</p>
-  <h1>${row.room_name}</h1>
-  <dl class="record">
-    <dt>Project</dt><dd>${row.project_name}</dd><dt>Client</dt><dd>${row.company}</dd>
-    ${row.rep_name ? html`<dt>Requested by</dt><dd>${row.rep_name}</dd>` : ''}
-    ${row.note ? html`<dt>Note</dt><dd>${row.note}</dd>` : ''}
-    <dt>Sent</dt><dd>${fmt(row.created_at)}</dd><dt>Request number</dt><dd>#${row.id}</dd>
-    <dt>Selection</dt><dd>${plural(items.length, 'item')}, ${plural(row.file_count, 'file')} in total</dd>
-  </dl>
-  <ul class="list sel">${items.map((i) => itemHtml(i, false))}</ul>
-  <h2>Last step: send this to Alfred</h2>
-  <p>Copy this and paste it to Alfred so he builds the folder.</p>
-  ${promptBox(`prompt-${row.id}`, prompt)}
-  <script src="/static/copy.js"></script>
-  <p class="row"><a class="button secondary" href="${home}">Make another data room</a></p>` });
+// Rep confirmation: heading + one message. The Alfred prompt is admin-only (never shown to reps).
+export const done = ({ csrf, row }) => page({ title: 'Message sent', csrf, body: html`
+  <h1>${row.company} data room</h1>
+  <p class="ok done-msg">Message sent to Brian. Please text or call him to make sure he's on it.</p>` });
 
-const adminTabs = (active) => html`<p class="tabs"><a href="/admin/requests" class="${active === 'requests' ? 'on' : ''}">Requests</a><a href="/admin/prompts" class="${active === 'prompts' ? 'on' : ''}">Prompt for Data Room</a></p>`;
+const adminTabs = (active) => html`<p class="tabs"><a href="/admin/requests" class="${active === 'requests' ? 'on' : ''}">Requests</a><a href="/admin/prompts" class="${active === 'prompts' ? 'on' : ''}">Brian's Jobs</a></p>`;
 
-export const prompts = ({ csrf, rows, flash }) => layout({ title: 'Prompt for Data Room', csrf, wide: true, user: null, body: html`
+// "Brian's Jobs": one line per job (name, project, time); tap a job to open its prompt with Copy + Delete.
+export const prompts = ({ csrf, rows, flash }) => layout({ title: "Brian's Jobs", csrf, wide: true, user: null, body: html`
   ${adminTabs('prompts')}
-  <h1>Prompt for Data Room</h1>
-  <p class="muted">One prompt per request, newest first. Copy it to Alfred. Delete removes the prompt from this tab only; the request stays on the Requests tab.</p>
+  <h1>Brian's Jobs</h1>
+  <p class="muted">Newest first. Tap a job to open its prompt, then Copy it to Alfred. Delete removes the job from this list only; the request stays on the Requests tab.</p>
   ${flash ? html`<p class="ok">${flash}</p>` : ''}
-  ${rows.length ? rows.map((r) => html`<div class="card req" id="p-${r.id}">
-    <h2>#${r.id} ${r.room_name}</h2>
-    <p class="muted small">${r.project_name} · ${fmt(r.created_at)}${r.rep_name ? html` · from ${r.rep_name}` : ''}</p>
+  ${rows.length ? html`<div class="jobs">${rows.map((r) => html`<details class="card job" id="p-${r.id}">
+    <summary><b class="job-name">${r.company} data room</b> <span class="muted small">${r.project_name} · ${fmt(r.created_at)}</span></summary>
+    <p class="muted small">Request #${r.id}${r.rep_name ? html` · from ${r.rep_name}` : ''}</p>
     <textarea class="summary" id="prompt-${r.id}" rows="10" readonly data-selectall>${r.prompt}</textarea>
     <div class="row"><button type="button" data-copy="prompt-${r.id}">Copy</button>
-      <form method="post" action="/admin/prompts/${r.id}/delete" class="inline" data-confirm="Delete the prompt for request #${r.id} (${r.room_name})? This can't be undone. The request itself stays on the Requests tab.">${csrfField(csrf)}<button class="danger">Delete</button></form></div>
-  </div>`) : html`<p class="muted">No prompts.</p>`}
+      <form method="post" action="/admin/prompts/${r.id}/delete" class="inline" data-confirm="Delete the job ${r.company} data room (request #${r.id})? This can't be undone. The request itself stays on the Requests tab.">${csrfField(csrf)}<button class="danger">Delete</button></form></div>
+  </details>`)}</div>` : html`<p class="muted">No jobs.</p>`}
   <script src="/static/copy.js"></script>` });
 
 export const requests = ({ csrf, rows }) => layout({ title: 'DataRoom requests', csrf, wide: true, user: null, body: html`

@@ -88,9 +88,9 @@ test('public flow at / with no login, token or password prompt', async (t) => {
     id = Number(doneUrl.match(/done\/(\d+)/)[1]);
     const d = await rep.get(doneUrl);
     assert.equal(d.status, 200); noBasic(d);
-    assert.match(d.text, /<h1>Contoso DataRoom<\/h1>/);
-    assert.match(d.text, /Client: Contoso data room/);
-    assert.match(d.text, /data-copy="prompt-/);
+    assert.match(d.text, /<h1>Contoso data room<\/h1>/);
+    assert.match(d.text, /Message sent to Brian\. Please text or call him to make sure he&#39;s on it\.|Message sent to Brian\. Please text or call him to make sure he's on it\./);
+    assert.doesNotMatch(d.text, /data-copy|Alfred|<textarea|Copy/, 'rep never sees or copies the prompt');
     assert.doesNotMatch(d.text, /\/delete/, 'no delete on the public page');
   });
 
@@ -183,13 +183,9 @@ test('sales link flow', async (t) => {
     assert.equal(r.status, 303);
     id = Number(r.headers.location.match(/done\/(\d+)/)[1]);
     const done = await rep.get(r.headers.location);
-    assert.match(done.text, /Microsoft DataRoom/);
-    assert.match(done.text, /Brian has it/);
-    assert.match(done.text, /send this to Alfred/);
-    assert.match(done.text, /data-copy="prompt-\d+"/);
-    assert.match(done.text, /Alfred, build a client data room\./);
-    assert.match(done.text, /Client: Microsoft data room/);
-    assert.match(done.text, /Do not share it with the client until I approve the share link\./);
+    assert.match(done.text, /<h1>Microsoft data room<\/h1>/);
+    assert.match(done.text, /Message sent to Brian\. Please text or call him to make sure he(&#39;|')s on it\./);
+    assert.doesNotMatch(done.text, /data-copy|Alfred|<textarea|Do not share/, 'no prompt on the rep page');
     const row = await ctx.db.get('SELECT * FROM sales_requests WHERE id = ?', id);
     assert.equal(row.room_name, 'Microsoft DataRoom');
     assert.equal(row.company, 'Microsoft');
@@ -236,13 +232,22 @@ test('sales link flow', async (t) => {
     assert.doesNotMatch(prompt, /\*\*|`|^#|^\s*[*]\s/m, 'plain text, no markdown');
     assert.match(page.text, /Prompt for Alfred/);
     assert.match(page.text, /data-copy="prompt-/);
-    // Prompt for Data Room tab: Copy + Delete; delete hides the prompt only.
+    // Brian's Jobs tab (/admin/prompts, alias /admin/brians-jobs): job list; open a job -> prompt, Copy + Delete.
     assert.equal((await request(app).get('/admin/prompts')).status, 401);
+    assert.equal((await request(app).get('/admin/brians-jobs')).status, 401);
+    assert.equal((await request(app).get('/admin/jobs')).status, 302, '/admin/jobs is still the demo staff page (sign-in redirect)');
     const admin = actor(app);
-    const ap = await admin.agent.get('/admin/prompts').set('Authorization', basic(PW));
+    const old = await admin.agent.get('/admin/prompts').set('Authorization', basic(PW));
+    assert.equal(old.status, 200);
+    assert.match(old.text, /Brian(&#39;|')s Jobs/);
+    const ap = await admin.agent.get('/admin/brians-jobs').set('Authorization', basic(PW));
     assert.equal(ap.status, 200);
-    assert.match(ap.text, /Prompt for Data Room/);
+    assert.match(ap.text, /<h1>Brian(&#39;|')s Jobs<\/h1>/);
+    assert.match(ap.text, /class="tabs">.*Requests<\/a><a href="\/admin\/prompts" class="on">Brian(&#39;|')s Jobs<\/a>/);
+    assert.doesNotMatch(ap.text, /Prompt for Data Room/);
+    assert.match(ap.text, new RegExp(`<details class="card job" id="p-${id}">\\s*<summary><b class="job-name">Microsoft data room</b> <span class="muted small">Wingate · `));
     assert.match(ap.text, new RegExp(`data-copy="prompt-${id}"`));
+    assert.ok(ap.text.indexOf(`</summary>`) < ap.text.indexOf(`data-copy="prompt-${id}"`), 'prompt sits inside the expandable job');
     assert.match(ap.text, new RegExp(`action="/admin/prompts/${id}/delete"[^>]*data-confirm=`));
     const csrf = ap.text.match(/name="_csrf" value="([^"]+)"/)[1];
     const noPw = await admin.agent.post(`/admin/prompts/${id}/delete`).type('form').send({ _csrf: csrf });

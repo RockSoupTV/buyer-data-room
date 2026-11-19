@@ -90,3 +90,6 @@ textarea.summary { font:13px/1.45 ui-monospace, Menlo, Consolas, monospace; marg
 .client-row { display:flex; align-items:center; gap:.5rem; margin:.25rem 0 1rem; }
 .client-row input { flex:1; min-width:0; margin:0; }
 .dr-label { font-weight:600; white-space:nowrap; }
+.job summary { cursor:pointer; list-style-position:inside; }
+.job[open] summary { margin-bottom:.5rem; }
+.done-msg { font-size:1.1rem; }
