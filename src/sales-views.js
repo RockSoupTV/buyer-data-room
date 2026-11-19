@@ -72,7 +72,12 @@ const itemHtml = (i, links) => {
     <div class="muted small">${i.sectionName}${i.type === 'file' && i.path ? html` / ${i.path}` : ''}</div></li>`;
 };
 
-export const done = ({ csrf, base, row, items }) => page({ title: 'Request sent', csrf, body: html`
+const promptBox = (id, prompt, rows = 14) => html`<div class="prompt">
+    <textarea class="summary" id="${id}" rows="${rows}" readonly data-selectall>${prompt}</textarea>
+    <button type="button" data-copy="${id}">Copy to clipboard</button>
+    <span class="muted small">If the button doesn't work, tap the box, select all and copy.</span></div>`;
+
+export const done = ({ csrf, base, row, items, prompt }) => page({ title: 'Request sent', csrf, body: html`
   <p class="ok">Done. Your request is saved and Brian has it.</p>
   <h1>${row.room_name}</h1>
   <dl class="record">
@@ -83,9 +88,30 @@ export const done = ({ csrf, base, row, items }) => page({ title: 'Request sent'
     <dt>Selection</dt><dd>${plural(items.length, 'item')}, ${plural(row.file_count, 'file')} in total</dd>
   </dl>
   <ul class="list sel">${items.map((i) => itemHtml(i, false))}</ul>
-  <p class="row"><a class="button" href="${base}/dataroom">Make another DataRoom</a> <a href="${base}">Sales tools</a></p>` });
+  <h2>Last step: send this to Alfred</h2>
+  <p>Copy this and paste it to Alfred so he builds the folder.</p>
+  ${promptBox(`prompt-${row.id}`, prompt)}
+  <script src="/static/copy.js"></script>
+  <p class="row"><a class="button secondary" href="${base}/dataroom">Make another DataRoom</a> <a href="${base}">Sales tools</a></p>` });
+
+const adminTabs = (active) => html`<p class="tabs"><a href="/admin/requests" class="${active === 'requests' ? 'on' : ''}">Requests</a><a href="/admin/prompts" class="${active === 'prompts' ? 'on' : ''}">Prompt for Data Room</a></p>`;
+
+export const prompts = ({ csrf, rows, flash }) => layout({ title: 'Prompt for Data Room', csrf, wide: true, user: null, body: html`
+  ${adminTabs('prompts')}
+  <h1>Prompt for Data Room</h1>
+  <p class="muted">One prompt per request, newest first. Copy it to Alfred. Delete removes the prompt from this tab only; the request stays on the Requests tab.</p>
+  ${flash ? html`<p class="ok">${flash}</p>` : ''}
+  ${rows.length ? rows.map((r) => html`<div class="card req" id="p-${r.id}">
+    <h2>#${r.id} ${r.room_name}</h2>
+    <p class="muted small">${r.project_name} · ${fmt(r.created_at)}${r.rep_name ? html` · from ${r.rep_name}` : ''}</p>
+    <textarea class="summary" id="prompt-${r.id}" rows="10" readonly data-selectall>${r.prompt}</textarea>
+    <div class="row"><button type="button" data-copy="prompt-${r.id}">Copy</button>
+      <form method="post" action="/admin/prompts/${r.id}/delete" class="inline" data-confirm="Delete the prompt for request #${r.id} (${r.room_name})? This can't be undone. The request itself stays on the Requests tab.">${csrfField(csrf)}<button class="danger">Delete</button></form></div>
+  </div>`) : html`<p class="muted">No prompts.</p>`}
+  <script src="/static/copy.js"></script>` });
 
 export const requests = ({ csrf, rows }) => layout({ title: 'DataRoom requests', csrf, wide: true, user: null, body: html`
+  ${adminTabs('requests')}
   <h1>DataRoom requests</h1>
   <p class="muted">Every request from the sales link, newest first. Item links open the source in Google Drive. JSON: <a href="/admin/requests.json">/admin/requests.json</a></p>
   ${rows.length ? rows.map((r) => html`<div class="card req">
@@ -93,6 +119,8 @@ export const requests = ({ csrf, rows }) => layout({ title: 'DataRoom requests',
     <p class="muted small">${r.project_name} · ${r.company}${r.rep_name ? html` · from ${r.rep_name}` : ''} · ${fmt(r.created_at)} · ${plural(r.items.length, 'item')}, ${plural(r.file_count, 'file')}</p>
     ${r.note ? html`<p class="note">${r.note}</p>` : ''}
     <ul class="list sel">${r.items.map((i) => itemHtml(i, true))}</ul>
+    <h3>Prompt for Alfred</h3>
+    ${promptBox(`prompt-${r.id}`, r.prompt, 10)}
     <details><summary>Plain-text summary</summary>
       <textarea class="summary" id="sum-${r.id}" rows="8" readonly>${r.summary}</textarea>
       <button type="button" class="secondary" data-copy="sum-${r.id}">Copy summary</button></details>

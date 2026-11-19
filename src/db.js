@@ -183,7 +183,8 @@ CREATE TABLE IF NOT EXISTS sales_requests (
   folder_count INTEGER NOT NULL DEFAULT 0,
   file_count INTEGER NOT NULL DEFAULT 0,
   ip TEXT,
-  user_agent TEXT
+  user_agent TEXT,
+  prompt_deleted_at TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_events_room ON events(room_id, at);
@@ -192,6 +193,12 @@ CREATE INDEX IF NOT EXISTS idx_docs_job ON documents(job_id, present);
 CREATE INDEX IF NOT EXISTS idx_codes_email ON codes(email, purpose, created_at);
 `;
 
+
+// Columns added after a table already existed in a live database. Each runs on every start and
+// is ignored if the column is already there.
+const MIGRATIONS = [
+  'ALTER TABLE sales_requests ADD COLUMN prompt_deleted_at TEXT',
+];
 
 // Postgres: same tables, with SERIAL ids.
 const SCHEMA_PG = SCHEMA_SQLITE.replace(/id INTEGER PRIMARY KEY,/g, 'id SERIAL PRIMARY KEY,');
@@ -210,6 +217,7 @@ function sqliteDriver(dataDir, file = 'dataroom.sqlite') {
   const raw = new DatabaseSync(file === ':memory:' ? ':memory:' : path.join(dataDir, file));
   raw.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   raw.exec(SCHEMA_SQLITE);
+  for (const m of MIGRATIONS) { try { raw.exec(m); } catch { /* column exists */ } }
   const conv = (p) => p.map((v) => (v === undefined ? null : typeof v === 'boolean' ? (v ? 1 : 0) : v));
   const h = {
     dialect: 'sqlite',
@@ -255,6 +263,7 @@ async function pgDriver(databaseUrl, { Pool } = {}) {
     async run(sql, ...p) { const r = await c.query(toPg(sql), p); return { lastInsertRowid: r.rows?.[0]?.id ?? null, changes: r.rowCount }; },
   });
   await pool.query(SCHEMA_PG);
+  for (const m of MIGRATIONS) { try { await pool.query(m.replace('ADD COLUMN', 'ADD COLUMN IF NOT EXISTS')); } catch { /* column exists */ } }
   const h = wrap(pool);
   h.tx = async (fn) => {
     const client = await pool.connect();

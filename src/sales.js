@@ -93,6 +93,28 @@ export function summaryText(r, items) {
   ].join('\n');
 }
 
+// Ready-to-paste plain-text instructions for Alfred (Brian's assistant). Items are already folded
+// (files inside a ticked folder are left out) and carry the source Drive ids from the manifest.
+export function alfredPrompt(r, items) {
+  const when = new Date(r.created_at).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET';
+  const folders = items.filter((i) => i.type === 'folder');
+  const files = items.filter((i) => i.type === 'file');
+  const n = (c) => `${c} file${c === 1 ? '' : 's'}`;
+  return [
+    'Alfred, build a client data room.',
+    `Client: ${r.company} data room`,
+    `Project: ${r.project_name}`,
+    `Request #${r.id}, submitted ${when} by ${r.rep_name || 'unnamed rep'}`,
+    `Create a new folder named "${r.company} data room" in brian@rocksoup.tv Drive and copy in exactly these items:`,
+    'FOLDERS (copy whole folder):',
+    ...(folders.length ? folders.map((i) => `- ${i.sectionName} / ${i.wholeSection ? '(entire folder)' : i.path} (Drive id ${i.id}, ${n(i.fileCount)})`) : ['- none']),
+    'FILES:',
+    ...(files.length ? files.map((i) => `- ${i.sectionName} / ${i.path ? `${i.path} / ` : ''}${i.name} (Drive id ${i.id})`) : ['- none']),
+    `Rep note: ${r.note || 'none'}`,
+    'Do not share it with the client until I approve the share link.',
+  ].join('\n');
+}
+
 export function mountSales(app, { db, config, send, log, mailer, allow, gate }) {
   const manifest = loadManifest(config.manifestPath);
   const bySlug = (slug) => manifest.projects.find((p) => p.slug === slug) || null;
@@ -141,18 +163,34 @@ export function mountSales(app, { db, config, send, log, mailer, allow, gate }) 
     app.get('/s/:key/done/:id', salesKey, async (req, res) => {
       const row = await db.get('SELECT * FROM sales_requests WHERE id = ?', Number(req.params.id));
       if (!row) return res.redirect(req.base);
-      send(res, SV.done({ csrf: req.csrf, base: req.base, row, items: JSON.parse(row.items_json) }));
+      const items = JSON.parse(row.items_json);
+      send(res, SV.done({ csrf: req.csrf, base: req.base, row, items, prompt: alfredPrompt(row, items) }));
     });
   }
 
   // Brian's list of every request (password: OUTBOX_PASSWORD; open only in local dev).
   if (config.outboxPassword || !config.production) {
-    const parse = (r) => { const items = JSON.parse(r.items_json); return { ...r, items, summary: summaryText(r, items) }; };
+    const parse = (r) => { const items = JSON.parse(r.items_json); return { ...r, items, summary: summaryText(r, items), prompt: alfredPrompt(r, items) }; };
     app.get('/admin/requests', gate, async (req, res) => {
       const rows = await db.all('SELECT * FROM sales_requests ORDER BY id DESC LIMIT 500');
       res.set('Cache-Control', 'no-store');
       send(res, SV.requests({ csrf: req.csrf, rows: rows.map(parse) }));
     });
+    // "Prompt for Data Room" tab: one ready-to-paste Alfred prompt per request, with Copy and
+    // Delete. Delete only hides the prompt here (prompt_deleted_at); the request itself stays and
+    // /admin/requests + the JSON export keep showing it.
+    app.get('/admin/prompts', gate, async (req, res) => {
+      const rows = await db.all('SELECT * FROM sales_requests WHERE prompt_deleted_at IS NULL ORDER BY id DESC LIMIT 500');
+      res.set('Cache-Control', 'no-store');
+      send(res, SV.prompts({ csrf: req.csrf, rows: rows.map(parse), flash: req.query.ok ? String(req.query.ok).slice(0, 100) : '' }));
+    });
+    app.post('/admin/prompts/:id/delete', gate, async (req, res) => {
+      const id = Number(req.params.id);
+      const r = await db.run('UPDATE sales_requests SET prompt_deleted_at = ? WHERE id = ? AND prompt_deleted_at IS NULL', now(), id);
+      if (r.changes) await log('sales_prompt_deleted', { req, actorType: 'admin', actor: 'admin', detail: `prompt for request #${id}` });
+      res.redirect(303, `/admin/prompts?ok=${encodeURIComponent(r.changes ? `Prompt for request #${id} deleted.` : 'Nothing to delete.')}`);
+    });
+
     // JSON export for scripts: GET /admin/requests.json[?since_id=N] (same password, HTTP Basic).
     app.get('/admin/requests.json', gate, async (req, res) => {
       const since = Math.max(0, Number(req.query.since_id) || 0);
@@ -160,7 +198,7 @@ export function mountSales(app, { db, config, send, log, mailer, allow, gate }) 
       res.set('Cache-Control', 'no-store').json({
         generatedAt: new Date().toISOString(), manifestGeneratedAt: manifest.generatedAt, count: rows.length,
         requests: rows.map((r) => { const p = parse(r); return { id: p.id, createdAt: p.created_at, project: p.project_slug, projectName: p.project_name,
-          company: p.company, roomName: p.room_name, repName: p.rep_name, note: p.note, folderCount: p.folder_count, fileCount: p.file_count, items: p.items, summary: p.summary }; }),
+          company: p.company, roomName: p.room_name, repName: p.rep_name, note: p.note, folderCount: p.folder_count, fileCount: p.file_count, items: p.items, summary: p.summary, alfredPrompt: p.prompt }; }),
       });
     });
   }

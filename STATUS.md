@@ -21,6 +21,9 @@ no real email sent, no real Google Drive touched. The old Life App was not touch
   -> tick whole folders or single files -> client company (room = "<Company> DataRoom"), optional rep name + note -> saved to Postgres -> confirmation page.
 - Nothing is assembled, stored, uploaded or emailed. No Drive API in the app. Brian reads requests at /admin/requests (copyable plain-text summary each)
   and /admin/requests.json[?since_id=N], both behind OUTBOX_PASSWORD (HTTP Basic). Every item carries its Drive id + link.
+- Confirmation page ends with a ready-to-paste plain-text prompt for Alfred (Copy to clipboard + select-all box). Same prompt per request on /admin/requests.
+- /admin/prompts ("Prompt for Data Room" tab): each prompt with Copy and Delete (POST, CSRF, password, confirm dialog). Delete sets prompt_deleted_at and hides
+  it from that tab only; /admin/requests and the JSON keep the request unchanged.
 - Refresh the manifest: save Drive listings and run `npm run manifest -- --from-raw <dirs>`, or `--live` with read-only Google credentials; commit; redeploy.
 
 ## Done

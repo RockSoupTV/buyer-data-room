@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 import { setup, actor } from './helpers.js';
-import { loadManifest, roomNameFor, keyOf } from '../src/sales.js';
+import { loadManifest, roomNameFor, keyOf, alfredPrompt } from '../src/sales.js';
 
 const TOKEN = 'test-sales-link-token-0123456789abcdef';
 const PW = 'admin-password-for-tests-123456';
@@ -18,6 +18,15 @@ test('company name -> "<Company> DataRoom"', () => {
   assert.equal(roomNameFor('Big <b>Co</b>').company, 'Big b Co /b');
   assert.match(roomNameFor('   ').error, /company/);
   assert.match(roomNameFor('x'.repeat(81)).error, /80/);
+});
+
+test('Alfred prompt: unnamed rep, no note, empty sections say none', () => {
+  const r = { id: 7, company: 'Acme', project_name: 'Domes', created_at: '2026-11-19T21:05:00.000Z', rep_name: '', note: '' };
+  const p = alfredPrompt(r, [{ type: 'file', sectionName: 'Domes Data Room', path: '', name: 'a.pdf', id: 'abc123abc123' }]).split('\n');
+  assert.equal(p[3], 'Request #7, submitted Nov 19, 2026, 4:05 PM ET by unnamed rep');
+  assert.equal(p[6], '- none');
+  assert.equal(p[8], '- Domes Data Room / a.pdf (Drive id abc123abc123)');
+  assert.equal(p[9], 'Rep note: none');
 });
 
 test('manifest: 3 projects (Wingate featured) + extras, every item has a Drive id', () => {
@@ -93,6 +102,11 @@ test('sales link flow', async (t) => {
     const done = await rep.get(r.headers.location);
     assert.match(done.text, /Microsoft DataRoom/);
     assert.match(done.text, /Brian has it/);
+    assert.match(done.text, /send this to Alfred/);
+    assert.match(done.text, /data-copy="prompt-\d+"/);
+    assert.match(done.text, /Alfred, build a client data room\./);
+    assert.match(done.text, /Client: Microsoft data room/);
+    assert.match(done.text, /Do not share it with the client until I approve the share link\./);
     const row = await ctx.db.get('SELECT * FROM sales_requests WHERE id = ?', id);
     assert.equal(row.room_name, 'Microsoft DataRoom');
     assert.equal(row.company, 'Microsoft');
@@ -120,6 +134,51 @@ test('sales link flow', async (t) => {
     assert.equal(j.body.count, 1);
     assert.equal(j.body.requests[0].roomName, 'Microsoft DataRoom');
     assert.match(j.body.requests[0].summary, /\[Folder\] Wingate DATA Room \/ Environmental Reports/);
+    const prompt = j.body.requests[0].alfredPrompt;
+    const lines = prompt.split('\n');
+    assert.equal(lines[0], 'Alfred, build a client data room.');
+    assert.equal(lines[1], 'Client: Microsoft data room');
+    assert.equal(lines[2], 'Project: Wingate');
+    assert.match(lines[3], /^Request #\d+, submitted [A-Z][a-z]{2} \d{1,2}, \d{4}, \d{1,2}:\d{2} [AP]M ET by Sam Rep$/);
+    assert.equal(lines[4], 'Create a new folder named "Microsoft data room" in brian@rocksoup.tv Drive and copy in exactly these items:');
+    assert.equal(lines[5], 'FOLDERS (copy whole folder):');
+    const env = folder('wingate', 'Environmental Reports');
+    assert.ok(lines.includes(`- Wingate DATA Room / Environmental Reports (Drive id ${env.id}, ${env.fileTotal} files)`));
+    assert.ok(lines.includes(`- The hill logo / (entire folder) (Drive id ${sec('hill-logo').tree.id}, 2 files)`));
+    assert.ok(lines.includes(`- Wingate DATA Room / Fiber Optics / ${folder('wingate', 'Fiber Optics').files[0].name} (Drive id ${folder('wingate', 'Fiber Optics').files[0].id})`));
+    assert.ok(lines.includes(`- Wingate DATA Room / Project Greenlit Incentives Overview.pdf (Drive id ${sec('wingate').tree.files.find((f) => f.name.startsWith('Project Greenlit')).id})`));
+    assert.ok(!prompt.includes(env.files[0].id), 'file inside a ticked folder is folded away');
+    assert.equal(lines.at(-2), 'Rep note: Met at the expo');
+    assert.equal(lines.at(-1), 'Do not share it with the client until I approve the share link.');
+    assert.doesNotMatch(prompt, /\*\*|`|^#|^\s*[*]\s/m, 'plain text, no markdown');
+    assert.match(page.text, /Prompt for Alfred/);
+    assert.match(page.text, /data-copy="prompt-/);
+    // Prompt for Data Room tab: Copy + Delete; delete hides the prompt only.
+    assert.equal((await request(app).get('/admin/prompts')).status, 401);
+    const admin = actor(app);
+    const ap = await admin.agent.get('/admin/prompts').set('Authorization', basic(PW));
+    assert.equal(ap.status, 200);
+    assert.match(ap.text, /Prompt for Data Room/);
+    assert.match(ap.text, new RegExp(`data-copy="prompt-${id}"`));
+    assert.match(ap.text, new RegExp(`action="/admin/prompts/${id}/delete"[^>]*data-confirm=`));
+    const csrf = ap.text.match(/name="_csrf" value="([^"]+)"/)[1];
+    const noPw = await admin.agent.post(`/admin/prompts/${id}/delete`).type('form').send({ _csrf: csrf });
+    assert.equal(noPw.status, 401, 'delete needs the admin password');
+    const noCsrf = await admin.agent.post(`/admin/prompts/${id}/delete`).set('Authorization', basic(PW)).type('form').send({});
+    assert.equal(noCsrf.status, 403, 'delete needs the CSRF token');
+    const del = await admin.agent.post(`/admin/prompts/${id}/delete`).set('Authorization', basic(PW)).type('form').send({ _csrf: csrf });
+    assert.equal(del.status, 303);
+    const after = await admin.agent.get(del.headers.location).set('Authorization', basic(PW));
+    assert.doesNotMatch(after.text, new RegExp(`data-copy="prompt-${id}"`));
+    assert.match(after.text, /deleted/);
+    const row = await ctx.db.get('SELECT * FROM sales_requests WHERE id = ?', id);
+    assert.ok(row.prompt_deleted_at, 'flag stored; row kept');
+    const reqPage = await request(app).get('/admin/requests').set('Authorization', basic(PW));
+    assert.match(reqPage.text, /Microsoft DataRoom/);
+    assert.match(reqPage.text, new RegExp(`data-copy="prompt-${id}"`), 'requests page unchanged');
+    const j2 = await request(app).get('/admin/requests.json').set('Authorization', basic(PW));
+    assert.equal(j2.body.count, 1, 'JSON unchanged');
+    assert.equal(j2.body.requests[0].alfredPrompt, prompt);
     const since = await request(app).get(`/admin/requests.json?since_id=${id}`).set('Authorization', basic(PW));
     assert.equal(since.body.count, 0);
   });

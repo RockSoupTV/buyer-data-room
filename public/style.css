@@ -85,3 +85,5 @@ ul.sel li { word-break:break-word; }
 details.folder.section { border-width:2px; }
 textarea.summary { font:13px/1.45 ui-monospace, Menlo, Consolas, monospace; margin:8px 0; }
 .tile .badge { justify-self:start; }
+.prompt { display:grid; gap:8px; justify-items:start; } .prompt textarea { width:100%; }
+.tabs { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 0; } .tabs a { padding:6px 12px; border-radius:999px; background:#e5e7eb; color:var(--ink); text-decoration:none; font-size:14px; } .tabs a.on { background:var(--ink); color:#fff; }
