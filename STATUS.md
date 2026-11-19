@@ -4,6 +4,16 @@
 Nothing was deployed to Render, no Render changes, no GitHub repo created or pushed, no money spent,
 no real email sent, no real Google Drive touched. The old Life App was not touched.
 
+## DEMO DEPLOYED (Nov 19, 2026, approved by Brian by voice)
+- Live (test mode, pretend data only): https://buyer-data-room.onrender.com
+- Render web service buyer-data-room (srv-dbvlfcbl550s7387l4vg), plan free, Ohio. Sleeps after 15 min idle (~1 min first load).
+- Render Postgres buyer-data-room-db (dpg-dbvleje1egvs73alc750-a), plan free, Ohio. EXPIRES Dec 19, 2026 (free DBs last 30 days).
+- Created by Render Blueprint buyer-data-room-demo (exs-dbvlf9o8v5cc73b1nsf0, autoSync off) from render.demo.yaml.
+- Repo: https://github.com/RockSoupTV/buyer-data-room (private).
+- Mode: NODE_ENV=production + DEMO_MODE=1, STORAGE=local (mock Drive), MAIL=console (no email). /dev/outbox is locked by OUTBOX_PASSWORD (HTTP Basic); password in DEPLOY-SECRETS.txt (box only, chmod 600).
+- Free-tier caveat: mock Drive files and the outbox live on the service's temporary disk, so they reset whenever the service sleeps or restarts; rooms in Postgres survive but their mock document copies do not. Fine for a demo; real Drive fixes this.
+- Verified on the live URL with a scripted HTTP walk-through (all steps pass): /workspace/dr-verify/.
+
 ## Done
 - Hobson's starter code (data-room-code.txt, Nov 19 email) split into files and fixed:
   - Needed Node 22.13+ (node:sqlite, pdfjs-dist 6, googleapis). Local Node 22 at /workspace/tools/node22.
