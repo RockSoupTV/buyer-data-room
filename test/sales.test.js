@@ -210,7 +210,7 @@ test('sales link flow', async (t) => {
     const page = await request(app).get('/admin/requests').set('Authorization', basic(PW));
     assert.equal(page.status, 200);
     assert.match(page.text, /Microsoft DataRoom/);
-    assert.match(page.text, /data-copy="sum-/);
+    assert.doesNotMatch(page.text, /data-copy="sum-/);
     assert.match(page.text, /drive\.google\.com/);
     const j = await request(app).get('/admin/requests.json').set('Authorization', basic(PW));
     assert.equal(j.status, 200);
