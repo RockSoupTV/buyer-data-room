@@ -29,9 +29,9 @@ test('Alfred prompt: unnamed rep, no note, empty sections say none', () => {
   assert.equal(p[9], 'Rep note: none');
 });
 
-test('manifest: 3 projects (Wingate featured) + extras, every item has a Drive id', () => {
+test('manifest: 3 projects (none featured) + extras, every item has a Drive id', () => {
   assert.deepEqual(M.projects.map((p) => p.name), ['The Hill', 'Wingate', 'Domes']);
-  assert.ok(sec('wingate').featured);
+  assert.ok(!sec('wingate').featured);
   assert.ok(M.extras.length >= 1);
   for (const s of M.sections) for (const [, it] of s.index) assert.match(it.node.id, /^[A-Za-z0-9_-]{10,}$/);
 });
@@ -72,7 +72,8 @@ test('public flow at / with no login, token or password prompt', async (t) => {
   await t.test('picker -> checklist -> submit -> confirmation with prompt', async () => {
     const pick = await rep.get('/dataroom?client=Contoso');
     assert.equal(pick.status, 200); noBasic(pick);
-    assert.match(pick.text, /value="wingate" checked/);
+    assert.match(pick.text, /value="wingate" required/);
+    assert.doesNotMatch(pick.text, /Example|checked/);
     assert.match(pick.text, /<input type="hidden" name="client" value="Contoso">/);
     assert.match(pick.text, /href="\/">&larr; Change client/);
     const go = await rep.get('/dataroom?client=Contoso&project=wingate');
@@ -144,7 +145,8 @@ test('sales link flow', async (t) => {
   await t.test('client name -> project picker (The Hill, Wingate preselected, Domes)', async () => {
     const r = await rep.get(`${base}/dataroom?client=Microsoft`);
     for (const n of ['The Hill', 'Wingate', 'Domes']) assert.ok(r.text.includes(n), n);
-    assert.match(r.text, /value="wingate" checked/);
+    assert.match(r.text, /value="wingate" required/);
+    assert.doesNotMatch(r.text, /Example|checked/);
     const go = await rep.get(`${base}/dataroom?client=Microsoft&project=wingate`);
     assert.equal(go.status, 302);
     assert.equal(go.headers.location, `${base}/dataroom/wingate?client=Microsoft`);

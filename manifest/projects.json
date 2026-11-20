@@ -103,7 +103,7 @@
       "slug": "wingate",
       "kind": "project",
       "name": "Wingate",
-      "featured": true,
+      "featured": false,
       "account": "brian@rocksoup.tv",
       "driveFolderId": "1ACjpWf7L9xb5y3wY6f3HHrEtJFWmf97c",
       "driveFolderName": "Wingate DATA Room",

@@ -29,8 +29,8 @@ export const pickProject = ({ csrf, base, home = base || '/', client, projects }
   <form method="get" action="${base}/dataroom" class="card">
     <input type="hidden" name="client" value="${client}">
     <div class="choices">${projects.map((p) => html`
-      <label class="choice ${p.featured ? 'featured' : ''}"><input type="radio" name="project" value="${p.slug}" ${p.featured ? 'checked' : ''}>
-        <span><b>${p.name}</b>${p.featured ? html` <span class="badge b-approved">Example</span>` : ''}<br><span class="muted small">${projectMeta(p)}</span></span></label>`)}
+      <label class="choice"><input type="radio" name="project" value="${p.slug}" required>
+        <span><b>${p.name}</b><br><span class="muted small">${projectMeta(p)}</span></span></label>`)}
     </div>
     <button>Next</button></form>` });
 
