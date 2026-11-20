@@ -197,27 +197,28 @@ export function mountSales(app, { db, config, send, log, mailer, allow, gate }) 
     mountFlow('/s/:key', salesKey);
   }
 
-  // Brian's list of every request (password: OUTBOX_PASSWORD; open only in local dev).
+  const parse = (r) => { const items = JSON.parse(r.items_json); return { ...r, items, summary: summaryText(r, items), prompt: alfredPrompt(r, items) }; };
+
+  // "Brian's Jobs" tab (/admin/brians-jobs, alias /admin/prompts): open without password per Brian's order.
+  // Delete only hides the job here (prompt_deleted_at); the permanent record stays in sales_requests.
+  app.get(['/admin/prompts', '/admin/brians-jobs'], async (req, res) => {
+    const rows = await db.all('SELECT * FROM sales_requests WHERE prompt_deleted_at IS NULL ORDER BY id DESC LIMIT 500');
+    res.set('Cache-Control', 'no-store');
+    send(res, SV.prompts({ csrf: req.csrf, rows: rows.map(parse), flash: req.query.ok ? String(req.query.ok).slice(0, 100) : '' }));
+  });
+  app.post('/admin/prompts/:id/delete', async (req, res) => {
+    const id = Number(req.params.id);
+    const r = await db.run('UPDATE sales_requests SET prompt_deleted_at = ? WHERE id = ? AND prompt_deleted_at IS NULL', now(), id);
+    if (r.changes) await log('sales_prompt_deleted', { req, actorType: 'admin', actor: 'admin', detail: `prompt for request #${id}` });
+    res.redirect(303, `/admin/brians-jobs?ok=${encodeURIComponent(r.changes ? `Job for request #${id} deleted.` : 'Nothing to delete.')}`);
+  });
+
+  // Archive & JSON export (password: OUTBOX_PASSWORD; open only in local dev).
   if (config.outboxPassword || !config.production) {
-    const parse = (r) => { const items = JSON.parse(r.items_json); return { ...r, items, summary: summaryText(r, items), prompt: alfredPrompt(r, items) }; };
     app.get('/admin/requests', gate, async (req, res) => {
       const rows = await db.all('SELECT * FROM sales_requests ORDER BY id DESC LIMIT 500');
       res.set('Cache-Control', 'no-store');
       send(res, SV.requests({ csrf: req.csrf, rows: rows.map(parse) }));
-    });
-    // "Brian's Jobs" tab (/admin/prompts, alias /admin/brians-jobs; /admin/jobs is the demo's staff page): one ready-to-paste Alfred prompt per request, with Copy and
-    // Delete. Delete only hides the prompt here (prompt_deleted_at); the request itself stays and
-    // /admin/requests + the JSON export keep showing it.
-    app.get(['/admin/prompts', '/admin/brians-jobs'], gate, async (req, res) => {
-      const rows = await db.all('SELECT * FROM sales_requests WHERE prompt_deleted_at IS NULL ORDER BY id DESC LIMIT 500');
-      res.set('Cache-Control', 'no-store');
-      send(res, SV.prompts({ csrf: req.csrf, rows: rows.map(parse), flash: req.query.ok ? String(req.query.ok).slice(0, 100) : '' }));
-    });
-    app.post('/admin/prompts/:id/delete', gate, async (req, res) => {
-      const id = Number(req.params.id);
-      const r = await db.run('UPDATE sales_requests SET prompt_deleted_at = ? WHERE id = ? AND prompt_deleted_at IS NULL', now(), id);
-      if (r.changes) await log('sales_prompt_deleted', { req, actorType: 'admin', actor: 'admin', detail: `prompt for request #${id}` });
-      res.redirect(303, `/admin/prompts?ok=${encodeURIComponent(r.changes ? `Job for request #${id} deleted.` : 'Nothing to delete.')}`);
     });
 
     // JSON export for scripts: GET /admin/requests.json[?since_id=N] (same password, HTTP Basic).

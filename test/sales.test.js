@@ -104,8 +104,9 @@ test('public flow at / with no login, token or password prompt', async (t) => {
   });
 
   await t.test('admin pages stay locked; delete stays admin-only', async () => {
-    for (const u of ['/admin/prompts', '/admin/requests', '/admin/requests.json', '/dev/outbox']) assert.equal((await request(app).get(u)).status, 401, u);
-    assert.equal((await rep.post(`/admin/prompts/${id}/delete`, {})).status, 401);
+    for (const u of ['/admin/requests', '/admin/requests.json', '/dev/outbox']) assert.equal((await request(app).get(u)).status, 401, u);
+    assert.equal((await request(app).get('/admin/brians-jobs')).status, 200, 'Brian\'s Jobs is open without password');
+    assert.equal((await request(app).get('/admin/prompts')).status, 200, '/admin/prompts alias is open without password');
     const row = await ctx.db.get('SELECT prompt_deleted_at FROM sales_requests WHERE id = ?', id);
     assert.equal(row.prompt_deleted_at, null);
   });
@@ -235,15 +236,13 @@ test('sales link flow', async (t) => {
     assert.equal(lines.at(-1), 'Do not share it with the client until I approve the share link.');
     assert.doesNotMatch(prompt, /\*\*|`|^#|^\s*[*]\s/m, 'plain text, no markdown');
     assert.doesNotMatch(page.text, /Prompt for Alfred|data-copy="prompt-|<textarea|class="tabs"/);
-    // Brian's Jobs (/admin/prompts, alias /admin/brians-jobs): single simple tab, no prompts, no extra tab bar.
-    assert.equal((await request(app).get('/admin/prompts')).status, 401);
-    assert.equal((await request(app).get('/admin/brians-jobs')).status, 401);
+    // Brian's Jobs (/admin/brians-jobs, alias /admin/prompts): open without password, single tab, tap to reveal prompt + Copy + Delete.
     assert.equal((await request(app).get('/admin/jobs')).status, 302, '/admin/jobs is still the demo staff page (sign-in redirect)');
     const admin = actor(app);
-    const old = await admin.agent.get('/admin/prompts').set('Authorization', basic(PW));
+    const old = await admin.agent.get('/admin/prompts');
     assert.equal(old.status, 200);
     assert.match(old.text, /Brian(&#39;|')s Jobs/);
-    const ap = await admin.agent.get('/admin/brians-jobs').set('Authorization', basic(PW));
+    const ap = await admin.agent.get('/admin/brians-jobs');
     assert.equal(ap.status, 200);
     assert.match(ap.text, /<h1>Brian(&#39;|')s Jobs<\/h1>/);
     assert.doesNotMatch(ap.text, /class="tabs"|Prompt for Data Room/);
@@ -252,13 +251,11 @@ test('sales link flow', async (t) => {
     assert.ok(ap.text.indexOf(`</summary>`) < ap.text.indexOf(`data-copy="prompt-${id}"`), 'prompt sits inside the expandable job');
     assert.match(ap.text, new RegExp(`action="/admin/prompts/${id}/delete"[^>]*data-confirm=`));
     const csrf = ap.text.match(/name="_csrf" value="([^"]+)"/)[1];
-    const noPw = await admin.agent.post(`/admin/prompts/${id}/delete`).type('form').send({ _csrf: csrf });
-    assert.equal(noPw.status, 401, 'delete needs the admin password');
-    const noCsrf = await admin.agent.post(`/admin/prompts/${id}/delete`).set('Authorization', basic(PW)).type('form').send({});
+    const noCsrf = await admin.agent.post(`/admin/prompts/${id}/delete`).type('form').send({});
     assert.equal(noCsrf.status, 403, 'delete needs the CSRF token');
-    const del = await admin.agent.post(`/admin/prompts/${id}/delete`).set('Authorization', basic(PW)).type('form').send({ _csrf: csrf });
+    const del = await admin.agent.post(`/admin/prompts/${id}/delete`).type('form').send({ _csrf: csrf });
     assert.equal(del.status, 303);
-    const after = await admin.agent.get(del.headers.location).set('Authorization', basic(PW));
+    const after = await admin.agent.get(del.headers.location);
     assert.doesNotMatch(after.text, new RegExp(`id="p-${id}"`));
     assert.match(after.text, /deleted/);
     const row = await ctx.db.get('SELECT * FROM sales_requests WHERE id = ?', id);
