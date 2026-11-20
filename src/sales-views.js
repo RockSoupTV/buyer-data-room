@@ -82,18 +82,16 @@ export const done = ({ csrf, row }) => page({ title: 'Message sent', csrf, body:
   <h1>${row.company} data room</h1>
   <p class="ok done-msg">Message sent to Brian. Please text or call him to make sure he's on it.</p>` });
 
-// "Brian's Jobs": single simple tab where incoming rep submissions land. No prompts, no extra tabs.
+// "Brian's Jobs": single tab (no extra tabs). Newest first; tap a job to reveal the ready-to-paste prompt + Copy + Delete (keeps permanent record).
 export const prompts = ({ csrf, rows, flash }) => layout({ title: "Brian's Jobs", csrf, wide: true, user: null, body: html`
   <h1>Brian's Jobs</h1>
-  <p class="muted">Incoming DataRoom requests from reps, newest first.</p>
+  <p class="muted">Submitted DataRoom requests, newest first. Tap a job for its ready-to-paste prompt.</p>
   ${flash ? html`<p class="ok">${flash}</p>` : ''}
   ${rows.length ? html`<div class="jobs">${rows.map((r) => html`<details class="card job" id="p-${r.id}">
-    <summary><b class="job-name">${r.company} data room</b> <span class="muted small">${r.project_name}${r.rep_name ? html` · from ${r.rep_name}` : ''} · ${fmt(r.created_at)}</span></summary>
-    <p class="muted small">Request #${r.id} · ${plural(r.items.length, 'item')}, ${plural(r.file_count, 'file')}</p>
-    ${r.note ? html`<p class="note">${r.note}</p>` : ''}
-    <ul class="list sel">${r.items.map((i) => itemHtml(i, true))}</ul>
-    <div class="row">
-      <form method="post" action="/admin/prompts/${r.id}/delete" class="inline" data-confirm="Remove ${r.company} data room (request #${r.id}) from Brian's Jobs?">${csrfField(csrf)}<button class="danger">Delete</button></form></div>
+    <summary><b class="job-name">${r.company} data room</b> <span class="muted small">${r.rep_name ? html`from ${r.rep_name} · ` : ''}${r.project_name} · ${fmt(r.created_at)}</span></summary>
+    <textarea class="summary" id="prompt-${r.id}" rows="10" readonly data-selectall>${r.prompt}</textarea>
+    <div class="row"><button type="button" data-copy="prompt-${r.id}">Copy</button>
+      <form method="post" action="/admin/prompts/${r.id}/delete" class="inline" data-confirm="Remove ${r.company} data room (request #${r.id}) from Brian's Jobs? The permanent record stays saved.">${csrfField(csrf)}<button class="danger">Delete</button></form></div>
   </details>`)}</div>` : html`<p class="muted">No requests yet.</p>`}
   <script src="/static/copy.js"></script>` });
 

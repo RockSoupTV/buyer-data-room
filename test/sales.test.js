@@ -246,9 +246,10 @@ test('sales link flow', async (t) => {
     const ap = await admin.agent.get('/admin/brians-jobs').set('Authorization', basic(PW));
     assert.equal(ap.status, 200);
     assert.match(ap.text, /<h1>Brian(&#39;|')s Jobs<\/h1>/);
-    assert.doesNotMatch(ap.text, /class="tabs"|Prompt for Data Room|Prompt for Alfred|data-copy="prompt-|<textarea/);
-    assert.match(ap.text, new RegExp(`<details class="card job" id="p-${id}">\\s*<summary><b class="job-name">Microsoft data room</b> <span class="muted small">Wingate`));
-    assert.match(ap.text, /Environmental Reports/);
+    assert.doesNotMatch(ap.text, /class="tabs"|Prompt for Data Room/);
+    assert.match(ap.text, new RegExp(`<details class="card job" id="p-${id}">\\s*<summary><b class="job-name">Microsoft data room</b> <span class="muted small">from Sam Rep · Wingate`));
+    assert.match(ap.text, new RegExp(`data-copy="prompt-${id}"`));
+    assert.ok(ap.text.indexOf(`</summary>`) < ap.text.indexOf(`data-copy="prompt-${id}"`), 'prompt sits inside the expandable job');
     assert.match(ap.text, new RegExp(`action="/admin/prompts/${id}/delete"[^>]*data-confirm=`));
     const csrf = ap.text.match(/name="_csrf" value="([^"]+)"/)[1];
     const noPw = await admin.agent.post(`/admin/prompts/${id}/delete`).type('form').send({ _csrf: csrf });
