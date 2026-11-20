@@ -234,9 +234,8 @@ test('sales link flow', async (t) => {
     assert.equal(lines.at(-2), 'Rep note: Met at the expo');
     assert.equal(lines.at(-1), 'Do not share it with the client until I approve the share link.');
     assert.doesNotMatch(prompt, /\*\*|`|^#|^\s*[*]\s/m, 'plain text, no markdown');
-    assert.match(page.text, /Prompt for Alfred/);
-    assert.match(page.text, /data-copy="prompt-/);
-    // Brian's Jobs tab (/admin/prompts, alias /admin/brians-jobs): job list; open a job -> prompt, Copy + Delete.
+    assert.doesNotMatch(page.text, /Prompt for Alfred|data-copy="prompt-|<textarea|class="tabs"/);
+    // Brian's Jobs (/admin/prompts, alias /admin/brians-jobs): single simple tab, no prompts, no extra tab bar.
     assert.equal((await request(app).get('/admin/prompts')).status, 401);
     assert.equal((await request(app).get('/admin/brians-jobs')).status, 401);
     assert.equal((await request(app).get('/admin/jobs')).status, 302, '/admin/jobs is still the demo staff page (sign-in redirect)');
@@ -247,11 +246,9 @@ test('sales link flow', async (t) => {
     const ap = await admin.agent.get('/admin/brians-jobs').set('Authorization', basic(PW));
     assert.equal(ap.status, 200);
     assert.match(ap.text, /<h1>Brian(&#39;|')s Jobs<\/h1>/);
-    assert.match(ap.text, /class="tabs">.*Requests<\/a><a href="\/admin\/prompts" class="on">Brian(&#39;|')s Jobs<\/a>/);
-    assert.doesNotMatch(ap.text, /Prompt for Data Room/);
-    assert.match(ap.text, new RegExp(`<details class="card job" id="p-${id}">\\s*<summary><b class="job-name">Microsoft data room</b> <span class="muted small">Wingate · `));
-    assert.match(ap.text, new RegExp(`data-copy="prompt-${id}"`));
-    assert.ok(ap.text.indexOf(`</summary>`) < ap.text.indexOf(`data-copy="prompt-${id}"`), 'prompt sits inside the expandable job');
+    assert.doesNotMatch(ap.text, /class="tabs"|Prompt for Data Room|Prompt for Alfred|data-copy="prompt-|<textarea/);
+    assert.match(ap.text, new RegExp(`<details class="card job" id="p-${id}">\\s*<summary><b class="job-name">Microsoft data room</b> <span class="muted small">Wingate`));
+    assert.match(ap.text, /Environmental Reports/);
     assert.match(ap.text, new RegExp(`action="/admin/prompts/${id}/delete"[^>]*data-confirm=`));
     const csrf = ap.text.match(/name="_csrf" value="([^"]+)"/)[1];
     const noPw = await admin.agent.post(`/admin/prompts/${id}/delete`).type('form').send({ _csrf: csrf });
@@ -261,7 +258,7 @@ test('sales link flow', async (t) => {
     const del = await admin.agent.post(`/admin/prompts/${id}/delete`).set('Authorization', basic(PW)).type('form').send({ _csrf: csrf });
     assert.equal(del.status, 303);
     const after = await admin.agent.get(del.headers.location).set('Authorization', basic(PW));
-    assert.doesNotMatch(after.text, new RegExp(`data-copy="prompt-${id}"`));
+    assert.doesNotMatch(after.text, new RegExp(`id="p-${id}"`));
     assert.match(after.text, /deleted/);
     const row = await ctx.db.get('SELECT * FROM sales_requests WHERE id = ?', id);
     assert.ok(row.prompt_deleted_at, 'flag stored; row kept');

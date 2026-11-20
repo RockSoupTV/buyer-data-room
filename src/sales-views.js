@@ -82,36 +82,27 @@ export const done = ({ csrf, row }) => page({ title: 'Message sent', csrf, body:
   <h1>${row.company} data room</h1>
   <p class="ok done-msg">Message sent to Brian. Please text or call him to make sure he's on it.</p>` });
 
-const adminTabs = (active) => html`<p class="tabs"><a href="/admin/requests" class="${active === 'requests' ? 'on' : ''}">Requests</a><a href="/admin/prompts" class="${active === 'prompts' ? 'on' : ''}">Brian's Jobs</a></p>`;
-
-// "Brian's Jobs": one line per job (name, project, time); tap a job to open its prompt with Copy + Delete.
+// "Brian's Jobs": single simple tab where incoming rep submissions land. No prompts, no extra tabs.
 export const prompts = ({ csrf, rows, flash }) => layout({ title: "Brian's Jobs", csrf, wide: true, user: null, body: html`
-  ${adminTabs('prompts')}
   <h1>Brian's Jobs</h1>
-  <p class="muted">Newest first. Tap a job to open its prompt, then Copy it to Alfred. Delete removes the job from this list only; the request stays on the Requests tab.</p>
+  <p class="muted">Incoming DataRoom requests from reps, newest first.</p>
   ${flash ? html`<p class="ok">${flash}</p>` : ''}
   ${rows.length ? html`<div class="jobs">${rows.map((r) => html`<details class="card job" id="p-${r.id}">
-    <summary><b class="job-name">${r.company} data room</b> <span class="muted small">${r.project_name} · ${fmt(r.created_at)}</span></summary>
-    <p class="muted small">Request #${r.id}${r.rep_name ? html` · from ${r.rep_name}` : ''}</p>
-    <textarea class="summary" id="prompt-${r.id}" rows="10" readonly data-selectall>${r.prompt}</textarea>
-    <div class="row"><button type="button" data-copy="prompt-${r.id}">Copy</button>
-      <form method="post" action="/admin/prompts/${r.id}/delete" class="inline" data-confirm="Delete the job ${r.company} data room (request #${r.id})? This can't be undone. The request itself stays on the Requests tab.">${csrfField(csrf)}<button class="danger">Delete</button></form></div>
-  </details>`)}</div>` : html`<p class="muted">No jobs.</p>`}
+    <summary><b class="job-name">${r.company} data room</b> <span class="muted small">${r.project_name}${r.rep_name ? html` · from ${r.rep_name}` : ''} · ${fmt(r.created_at)}</span></summary>
+    <p class="muted small">Request #${r.id} · ${plural(r.items.length, 'item')}, ${plural(r.file_count, 'file')}</p>
+    ${r.note ? html`<p class="note">${r.note}</p>` : ''}
+    <ul class="list sel">${r.items.map((i) => itemHtml(i, true))}</ul>
+    <div class="row">
+      <form method="post" action="/admin/prompts/${r.id}/delete" class="inline" data-confirm="Remove ${r.company} data room (request #${r.id}) from Brian's Jobs?">${csrfField(csrf)}<button class="danger">Delete</button></form></div>
+  </details>`)}</div>` : html`<p class="muted">No requests yet.</p>`}
   <script src="/static/copy.js"></script>` });
 
-export const requests = ({ csrf, rows }) => layout({ title: 'DataRoom requests', csrf, wide: true, user: null, body: html`
-  ${adminTabs('requests')}
-  <h1>DataRoom requests</h1>
-  <p class="muted">Every request from the sales link, newest first. Item links open the source in Google Drive. JSON: <a href="/admin/requests.json">/admin/requests.json</a></p>
+export const requests = ({ csrf, rows }) => layout({ title: "Brian's Jobs", csrf, wide: true, user: null, body: html`
+  <h1>Brian's Jobs</h1>
+  <p class="muted">Every incoming DataRoom request, newest first. JSON: <a href="/admin/requests.json">/admin/requests.json</a></p>
   ${rows.length ? rows.map((r) => html`<div class="card req">
     <h2>#${r.id} ${r.room_name}</h2>
     <p class="muted small">${r.project_name} · ${r.company}${r.rep_name ? html` · from ${r.rep_name}` : ''} · ${fmt(r.created_at)} · ${plural(r.items.length, 'item')}, ${plural(r.file_count, 'file')}</p>
     ${r.note ? html`<p class="note">${r.note}</p>` : ''}
     <ul class="list sel">${r.items.map((i) => itemHtml(i, true))}</ul>
-    <h3>Prompt for Alfred</h3>
-    ${promptBox(`prompt-${r.id}`, r.prompt, 10)}
-    <details><summary>Plain-text summary</summary>
-      <textarea class="summary" id="sum-${r.id}" rows="8" readonly>${r.summary}</textarea>
-      <button type="button" class="secondary" data-copy="sum-${r.id}">Copy summary</button></details>
-  </div>`) : html`<p class="muted">No requests yet.</p>`}
-  <script src="/static/copy.js"></script>` });
+  </div>`) : html`<p class="muted">No requests yet.</p>`}` });
