@@ -264,7 +264,7 @@ test('sales link flow', async (t) => {
     assert.ok(row.prompt_deleted_at, 'flag stored; row kept');
     const reqPage = await request(app).get('/admin/requests').set('Authorization', basic(PW));
     assert.match(reqPage.text, /Microsoft DataRoom/);
-    assert.match(reqPage.text, new RegExp(`data-copy="prompt-${id}"`), 'requests page unchanged');
+    assert.doesNotMatch(reqPage.text, /data-copy="prompt-|<textarea/, 'no prompt box on requests page');
     const j2 = await request(app).get('/admin/requests.json').set('Authorization', basic(PW));
     assert.equal(j2.body.count, 1, 'JSON unchanged');
     assert.equal(j2.body.requests[0].alfredPrompt, prompt);
