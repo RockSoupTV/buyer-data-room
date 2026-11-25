@@ -38,3 +38,9 @@ Pretend logins (codes appear at http://localhost:3000/dev/outbox, nothing is ema
 - `src/mail/` Resend sender + test outbox; `src/nda.js` NDA text; `src/nda-pdf.js` signed NDA PDF; `src/watermark.js`
 - `src/views.js`, `src/html.js` server-rendered pages; `public/` CSS and the pdf.js viewer
 - `scripts/` demo seed, demo files, screenshots; `test/` tests; `render.yaml` deploy plan (not used)
+
+## Public Sales Checklist & Manifest
+- Public rep intake at `/` (`/dataroom` -> `/dataroom/:project`) renders `manifest/projects.json` (read-only Drive snapshot) and generates Alfred prompts at `/admin/brians-jobs` / `/admin/requests.json`.
+- Wingate uses three view folders (`Wingate Data Room – General`, `Wingate Data Room – South 20 Acres`, `Wingate Data Room – North 40 Acres`) configured via `viewFolders` in `src/projects.js`.
+- Rebuild manifest from raw Drive listings: `npm run manifest -- --from-raw <dir>`.
+- Note: Render service `buyer-data-room` has `autoDeploy` off on `main` (trigger manual deploy in Render after pushing); free Render Postgres expires Dec 19, 2026.

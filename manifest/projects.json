@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-19T20:32:17.180Z",
+  "generatedAt": "2026-11-25T22:33:33.327Z",
   "source": "Google Drive listings saved by the Drive connector (brian@rocksoup.tv and rocksoupagency@gmail.com), read-only",
   "readOnly": true,
   "sections": [
@@ -14,15 +14,41 @@
       "driveFolderUrl": "https://drive.google.com/drive/folders/1GJ4BeUUw2im4QLk42V0997GDurhrqtbX",
       "placeholder": false,
       "counts": {
-        "folders": 0,
-        "files": 9
+        "folders": 1,
+        "files": 12
       },
       "tree": {
         "id": "1GJ4BeUUw2im4QLk42V0997GDurhrqtbX",
         "name": "The Hill Data room",
         "path": "",
         "url": "https://drive.google.com/drive/folders/1GJ4BeUUw2im4QLk42V0997GDurhrqtbX",
-        "folders": [],
+        "folders": [
+          {
+            "id": "1HdsPqnYJX_til0c8sndZqBTeWkCLxB1b",
+            "name": "Decks",
+            "path": "Decks",
+            "url": "https://drive.google.com/drive/folders/1HdsPqnYJX_til0c8sndZqBTeWkCLxB1b",
+            "folders": [],
+            "files": [
+              {
+                "id": "1yyokU1AQUEx_CVp3pnES4CwApyNHncww",
+                "name": "Broward County P3 Update – Final.pdf",
+                "mimeType": "application/pdf",
+                "url": "https://drive.google.com/file/d/1yyokU1AQUEx_CVp3pnES4CwApyNHncww/view?usp=drivesdk",
+                "size": 2696302,
+                "modifiedTime": "2026-11-25T14:44:30.584Z"
+              },
+              {
+                "id": "1IVIeGDeZJvXGWDzv006CV2JLCEaNxPOX",
+                "name": "Hill District Hotel Presentation.pdf",
+                "mimeType": "application/pdf",
+                "url": "https://drive.google.com/file/d/1IVIeGDeZJvXGWDzv006CV2JLCEaNxPOX/view?usp=drivesdk",
+                "size": 8637071,
+                "modifiedTime": "2026-11-25T14:46:32.061Z"
+              }
+            ]
+          }
+        ],
         "files": [
           {
             "id": "1l6pBhay8DrlW6VyhRqU_UQocmVXsliDj",
@@ -55,6 +81,14 @@
             "url": "https://drive.google.com/file/d/1bpIUFQDVmA9LxYP5kmq3rseObsAlwu7F/view?usp=drivesdk",
             "size": 10245849,
             "modifiedTime": "2026-01-05T17:24:30.000Z"
+          },
+          {
+            "id": "1zQsDS2QqxDCW3u4wIoWg6yP75c2P8AH2",
+            "name": "Hill District EDSA Conceptual Plans.pdf",
+            "mimeType": "application/pdf",
+            "url": "https://drive.google.com/file/d/1zQsDS2QqxDCW3u4wIoWg6yP75c2P8AH2/view?usp=drivesdk",
+            "size": 6894503,
+            "modifiedTime": "2026-11-25T14:43:29.412Z"
           },
           {
             "id": "16pS7hTlmeSKnr_WtykuXoBjqlYn7Vrax",
@@ -105,383 +139,391 @@
       "name": "Wingate",
       "featured": false,
       "account": "brian@rocksoup.tv",
-      "driveFolderId": "1ACjpWf7L9xb5y3wY6f3HHrEtJFWmf97c",
+      "driveFolderId": "17-6ptNWOylEr76Nti--0TD81FcvYbTON",
       "driveFolderName": "Wingate DATA Room",
-      "driveFolderUrl": "https://drive.google.com/drive/folders/1ACjpWf7L9xb5y3wY6f3HHrEtJFWmf97c",
+      "driveFolderUrl": "https://drive.google.com/drive/folders/17-6ptNWOylEr76Nti--0TD81FcvYbTON",
       "placeholder": false,
       "counts": {
-        "folders": 8,
-        "files": 36
+        "folders": 7,
+        "files": 38
       },
       "tree": {
-        "id": "1ACjpWf7L9xb5y3wY6f3HHrEtJFWmf97c",
+        "id": "wingate-views-root",
         "name": "Wingate DATA Room",
         "path": "",
-        "url": "https://drive.google.com/drive/folders/1ACjpWf7L9xb5y3wY6f3HHrEtJFWmf97c",
+        "url": "https://drive.google.com/drive/folders/17-6ptNWOylEr76Nti--0TD81FcvYbTON",
+        "synthetic": true,
         "folders": [
           {
-            "id": "1vTPIZwJXj1igf6cLFKwv9oZ90Npldib3",
-            "name": "Early Production Studio Concepts",
-            "path": "Early Production Studio Concepts",
-            "url": "https://drive.google.com/drive/folders/1vTPIZwJXj1igf6cLFKwv9oZ90Npldib3",
-            "folders": [],
-            "files": [
+            "id": "1ToaID-zX2Zkus6ISw1G-QPA8HdmIA0qy",
+            "name": "Wingate Data Room – General",
+            "path": "Wingate Data Room – General",
+            "url": "https://drive.google.com/drive/folders/1ToaID-zX2Zkus6ISw1G-QPA8HdmIA0qy",
+            "folders": [
               {
-                "id": "1fIT0o3iGkKfu6pxa6jZNneom9JEjIfp3",
-                "name": "Early Production Studio 3D.png",
-                "mimeType": "image/png",
-                "url": "https://drive.google.com/file/d/1fIT0o3iGkKfu6pxa6jZNneom9JEjIfp3/view?usp=drivesdk",
-                "size": 942957,
-                "modifiedTime": "2025-12-03T18:33:06.820Z"
+                "id": "1-EdzMQCUkl1f2QHREMKHEz2uJ2FG5rWv",
+                "name": "Comprehensive Agreement",
+                "path": "Wingate Data Room – General/Comprehensive Agreement",
+                "url": "https://drive.google.com/drive/folders/1-EdzMQCUkl1f2QHREMKHEz2uJ2FG5rWv",
+                "folders": [],
+                "files": [
+                  {
+                    "id": "1ntZY7gGxEsasuobV0WuGefSXBPeGZcUT",
+                    "name": "91526 City Commission Minutes.pdf",
+                    "mimeType": "application/pdf",
+                    "url": "https://drive.google.com/file/d/1ntZY7gGxEsasuobV0WuGefSXBPeGZcUT/view?usp=drivesdk",
+                    "size": 168970,
+                    "modifiedTime": "2026-11-25T22:27:55.673Z"
+                  },
+                  {
+                    "id": "1R4wsMi759t3NWKFMb4NMQEqaemBtWwEh",
+                    "name": "Commission Agenda Memo 26-0820.pdf",
+                    "mimeType": "application/pdf",
+                    "url": "https://drive.google.com/file/d/1R4wsMi759t3NWKFMb4NMQEqaemBtWwEh/view?usp=drivesdk",
+                    "size": 315429,
+                    "modifiedTime": "2026-11-25T22:27:54.962Z"
+                  },
+                  {
+                    "id": "18NPFzhrH8ObzCiZ2sD-FQfY81DeTz640",
+                    "name": "Final Executed Comprehensive Agreement with Fort Lauderdale.pdf",
+                    "mimeType": "application/pdf",
+                    "url": "https://drive.google.com/file/d/18NPFzhrH8ObzCiZ2sD-FQfY81DeTz640/view?usp=drivesdk",
+                    "size": 3850504,
+                    "modifiedTime": "2026-11-25T22:27:41.181Z"
+                  },
+                  {
+                    "id": "14pIWzS_4FhCtWUzk6Chh9-7J-4B7D8b7gblMtgdX74I",
+                    "name": "PENDING - City-signed Second Amendment (awaiting City Clerk)",
+                    "mimeType": "application/vnd.google-apps.document",
+                    "url": "https://docs.google.com/document/d/14pIWzS_4FhCtWUzk6Chh9-7J-4B7D8b7gblMtgdX74I/edit?usp=drivesdk",
+                    "size": 1024,
+                    "modifiedTime": "2026-11-25T22:28:01.328Z"
+                  },
+                  {
+                    "id": "1FZbtIXmmDFwscLgnrdlMSA4eFqUE25Xe",
+                    "name": "Second amendment to Comp Agrmt developer executed.pdf",
+                    "mimeType": "application/pdf",
+                    "url": "https://drive.google.com/file/d/1FZbtIXmmDFwscLgnrdlMSA4eFqUE25Xe/view?usp=drivesdk",
+                    "size": 1281678,
+                    "modifiedTime": "2026-11-25T22:27:54.871Z"
+                  }
+                ]
               },
               {
-                "id": "13HQif4vQ2HWZGJ8gKcSW-s5cSDg6lRwJ",
-                "name": "Early Production Studio Concept (05.02.2023).pdf",
-                "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/13HQif4vQ2HWZGJ8gKcSW-s5cSDg6lRwJ/view?usp=drivesdk",
-                "size": 7415419,
-                "modifiedTime": "2025-12-03T18:32:18.281Z"
+                "id": "1HX18DnDRCh2hHY0EBSrUMgz9lwqSBXhG",
+                "name": "Environmental Reports",
+                "path": "Wingate Data Room – General/Environmental Reports",
+                "url": "https://drive.google.com/drive/folders/1HX18DnDRCh2hHY0EBSrUMgz9lwqSBXhG",
+                "folders": [],
+                "files": [
+                  {
+                    "id": "1SFMSqi58xRX4jEU917qT6vcSSb8Hfv2C",
+                    "name": "Economic Development Administration (EDA) Funding Opportunity FY 2021-2023.pdf",
+                    "mimeType": "application/pdf",
+                    "url": "https://drive.google.com/file/d/1SFMSqi58xRX4jEU917qT6vcSSb8Hfv2C/view?usp=drivesdk",
+                    "size": 179624,
+                    "modifiedTime": "2026-11-25T22:27:15.034Z"
+                  },
+                  {
+                    "id": "1FylrfcWCnFzex627a9j7NOmUZ_om8Uqo",
+                    "name": "EPA 4th Five-Year Review Report (Sept 2021).pdf",
+                    "mimeType": "application/pdf",
+                    "url": "https://drive.google.com/file/d/1FylrfcWCnFzex627a9j7NOmUZ_om8Uqo/view?usp=drivesdk",
+                    "size": 76770417,
+                    "modifiedTime": "2026-11-25T22:27:15.716Z"
+                  },
+                  {
+                    "id": "1IpBSi3RIQOdlzUe3DPtk2CYmXTOatwPH",
+                    "name": "EPA 5th Five-Year Review Report (Sept 2026).pdf",
+                    "mimeType": "application/pdf",
+                    "url": "https://drive.google.com/file/d/1IpBSi3RIQOdlzUe3DPtk2CYmXTOatwPH/view?usp=drivesdk",
+                    "size": 15010694,
+                    "modifiedTime": "2026-11-25T22:27:16.578Z"
+                  },
+                  {
+                    "id": "1eG0H1sHu4i40IxYh604D3WnVdKolJi5v",
+                    "name": "EPA COMMUNITY INVOLVEMENT PLAN (Nov 2021 ).pdf",
+                    "mimeType": "application/pdf",
+                    "url": "https://drive.google.com/file/d/1eG0H1sHu4i40IxYh604D3WnVdKolJi5v/view?usp=drivesdk",
+                    "size": 982762,
+                    "modifiedTime": "2026-11-25T22:27:17.024Z"
+                  },
+                  {
+                    "id": "1ZUY9UqDcKWzattCXAsrVGtc164Xjtuaa",
+                    "name": "EPA Ready for Reuse Verification (6/26/06).pdf",
+                    "mimeType": "application/pdf",
+                    "url": "https://drive.google.com/file/d/1ZUY9UqDcKWzattCXAsrVGtc164Xjtuaa/view?usp=drivesdk",
+                    "size": 160550,
+                    "modifiedTime": "2026-11-25T22:27:17.475Z"
+                  },
+                  {
+                    "id": "1bAJ7H0r3XMHRb-r1BKCE67TKBnKqkz-S",
+                    "name": "GeoSyntec Remedial Action Report (June 2003).pdf",
+                    "mimeType": "application/pdf",
+                    "url": "https://drive.google.com/file/d/1bAJ7H0r3XMHRb-r1BKCE67TKBnKqkz-S/view?usp=drivesdk",
+                    "size": 12038225,
+                    "modifiedTime": "2026-11-25T22:27:18.208Z"
+                  }
+                ]
               },
               {
-                "id": "1vNoknGJTk-Qk-P5ggd5xQ0-dLLCjidNG",
-                "name": "Early Production Studio Innovation Deck.pdf",
-                "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/1vNoknGJTk-Qk-P5ggd5xQ0-dLLCjidNG/view?usp=drivesdk",
-                "size": 14073537,
-                "modifiedTime": "2025-12-03T18:33:33.104Z"
+                "id": "1hvHF_k25gJujf9CxZ2Zfl8BZ1p-tQ-qJ",
+                "name": "Fiber Optics",
+                "path": "Wingate Data Room – General/Fiber Optics",
+                "url": "https://drive.google.com/drive/folders/1hvHF_k25gJujf9CxZ2Zfl8BZ1p-tQ-qJ",
+                "folders": [],
+                "files": [
+                  {
+                    "id": "1lCkPY-OT18wpiJMERiMml1VM66QzbY7J",
+                    "name": "Crown Castle Fiber - Wingate.png",
+                    "mimeType": "image/png",
+                    "url": "https://drive.google.com/file/d/1lCkPY-OT18wpiJMERiMml1VM66QzbY7J/view?usp=drivesdk",
+                    "size": 1542345,
+                    "modifiedTime": "2026-11-25T22:27:19.126Z"
+                  },
+                  {
+                    "id": "1VAO_jHU3RByOwg7xgFP2lYSVIBhci1Oz",
+                    "name": "Crown Castle Fiber to Wingate.docx",
+                    "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    "url": "https://docs.google.com/document/d/1VAO_jHU3RByOwg7xgFP2lYSVIBhci1Oz/edit?usp=drivesdk&ouid=110541682052303205383&rtpof=true&sd=true",
+                    "size": 3134709,
+                    "modifiedTime": "2026-11-25T22:27:19.869Z"
+                  },
+                  {
+                    "id": "1m9O_5NKF1Ly2F158TuK0OGUgZmSS4dxg",
+                    "name": "Email from Commercial Fiber Account Manager with Crown Castle for Broward County.png",
+                    "mimeType": "image/png",
+                    "url": "https://drive.google.com/file/d/1m9O_5NKF1Ly2F158TuK0OGUgZmSS4dxg/view?usp=drivesdk",
+                    "size": 775316,
+                    "modifiedTime": "2026-11-25T22:27:20.284Z"
+                  },
+                  {
+                    "id": "1HDIE49j7X_L55v38QQHs8BNTimx31Kfe",
+                    "name": "fdot fiber optic map.pdf",
+                    "mimeType": "application/pdf",
+                    "url": "https://drive.google.com/file/d/1HDIE49j7X_L55v38QQHs8BNTimx31Kfe/view?usp=drivesdk",
+                    "size": 778034,
+                    "modifiedTime": "2026-11-25T22:27:22.617Z"
+                  },
+                  {
+                    "id": "1q9gJfz_b35tACOSNvA-ckW8cCbTAtHSu",
+                    "name": "Verizon Fiber Optic Map.PNG",
+                    "mimeType": "image/png",
+                    "url": "https://drive.google.com/file/d/1q9gJfz_b35tACOSNvA-ckW8cCbTAtHSu/view?usp=drivesdk",
+                    "size": 664910,
+                    "modifiedTime": "2026-11-25T22:27:21.047Z"
+                  },
+                  {
+                    "id": "1WliX75tSmKeS1ppOh-iC1Ut0C0XRGaZM",
+                    "name": "Verizon Fiber Optics.pdf",
+                    "mimeType": "application/pdf",
+                    "url": "https://drive.google.com/file/d/1WliX75tSmKeS1ppOh-iC1Ut0C0XRGaZM/view?usp=drivesdk",
+                    "size": 47843,
+                    "modifiedTime": "2026-11-25T22:27:21.635Z"
+                  }
+                ]
               },
               {
-                "id": "1pdsIZ7-KyhgSUl39lIPvlIbNqvWGQBHJ",
-                "name": "Early Production Studio Site Plan.pptx",
-                "mimeType": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-                "url": "https://docs.google.com/presentation/d/1pdsIZ7-KyhgSUl39lIPvlIbNqvWGQBHJ/edit?usp=drivesdk&ouid=110541682052303205383&rtpof=true&sd=true",
-                "size": 2302735,
-                "modifiedTime": "2025-12-03T18:39:15.620Z"
+                "id": "11tkV_nw5pcHMdSm7CgzaS91hG9zpAxKH",
+                "name": "Toxicology Reports",
+                "path": "Wingate Data Room – General/Toxicology Reports",
+                "url": "https://drive.google.com/drive/folders/11tkV_nw5pcHMdSm7CgzaS91hG9zpAxKH",
+                "folders": [],
+                "files": [
+                  {
+                    "id": "11rK_wflrAGLOwUed41Qzf92bNIdHURK1",
+                    "name": "Wingate Landfill Sampling report.pdf",
+                    "mimeType": "application/pdf",
+                    "url": "https://drive.google.com/file/d/11rK_wflrAGLOwUed41Qzf92bNIdHURK1/view?usp=drivesdk",
+                    "size": 9438954,
+                    "modifiedTime": "2026-11-25T22:27:23.054Z"
+                  },
+                  {
+                    "id": "1Ed9-R6-3nKkEYU3WicYTcqxg_LJgfPTh",
+                    "name": "Wingate Sampling Summary.pdf",
+                    "mimeType": "application/pdf",
+                    "url": "https://drive.google.com/file/d/1Ed9-R6-3nKkEYU3WicYTcqxg_LJgfPTh/view?usp=drivesdk",
+                    "size": 107121,
+                    "modifiedTime": "2026-11-25T22:27:23.605Z"
+                  },
+                  {
+                    "id": "1_PY9F-GTVSxN_dX2Jp8_AK7nyXk_B3gp",
+                    "name": "Wingate Toxicology Report.xlsx",
+                    "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    "url": "https://docs.google.com/spreadsheets/d/1_PY9F-GTVSxN_dX2Jp8_AK7nyXk_B3gp/edit?usp=drivesdk&ouid=110541682052303205383&rtpof=true&sd=true",
+                    "size": 20609,
+                    "modifiedTime": "2026-11-25T22:27:24.123Z"
+                  }
+                ]
               }
-            ]
-          },
-          {
-            "id": "1CX0Hv0xjrwUSuTAnqbg0L4Zq-WbGiRVG",
-            "name": "Environmental Reports",
-            "path": "Environmental Reports",
-            "url": "https://drive.google.com/drive/folders/1CX0Hv0xjrwUSuTAnqbg0L4Zq-WbGiRVG",
-            "folders": [],
+            ],
             "files": [
               {
-                "id": "1hDtDHqPTPfnaeb0oGGdFre_yuItIsT-m",
-                "name": "Economic Development Administration (EDA) Funding Opportunity FY 2021-2023.pdf",
-                "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/1hDtDHqPTPfnaeb0oGGdFre_yuItIsT-m/view?usp=drivesdk",
-                "size": 179624,
-                "modifiedTime": "2025-12-03T18:25:47.696Z"
-              },
-              {
-                "id": "1IIr-UzK84IqtkRoo4UBLdymMTqVEKIPP",
-                "name": "EPA 4th Five-Year Review Report (Sept 2021).pdf",
-                "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/1IIr-UzK84IqtkRoo4UBLdymMTqVEKIPP/view?usp=drivesdk",
-                "size": 76770417,
-                "modifiedTime": "2025-12-03T18:26:54.719Z"
-              },
-              {
-                "id": "1vicfWmtfiO2IjRREydTgMjp4Yt1je36b",
-                "name": "EPA 5th Five-Year Review Report (Sept 2026).pdf",
-                "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/1vicfWmtfiO2IjRREydTgMjp4Yt1je36b/view?usp=drivesdk",
-                "size": 15010694,
-                "modifiedTime": "2026-11-03T19:01:05.944Z"
-              },
-              {
-                "id": "1qphp55vGwyRNk3pR7hKnMTngNHyrkzQ8",
-                "name": "EPA COMMUNITY INVOLVEMENT PLAN (Nov 2021 ).pdf",
-                "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/1qphp55vGwyRNk3pR7hKnMTngNHyrkzQ8/view?usp=drivesdk",
-                "size": 982762,
-                "modifiedTime": "2025-12-03T18:22:29.884Z"
-              },
-              {
-                "id": "17RkScVnNU_KPEkP14_gGgjcKi4IjaPjb",
-                "name": "EPA Ready for Reuse Verification (6/26/06).pdf",
-                "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/17RkScVnNU_KPEkP14_gGgjcKi4IjaPjb/view?usp=drivesdk",
-                "size": 160550,
-                "modifiedTime": "2025-12-03T18:27:33.328Z"
-              },
-              {
-                "id": "1QMiwe0YluJ8tR5Z9Pm9pKZrUENBGc0vN",
-                "name": "GeoSyntec Remedial Action Report (June 2003).pdf",
-                "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/1QMiwe0YluJ8tR5Z9Pm9pKZrUENBGc0vN/view?usp=drivesdk",
-                "size": 12038225,
-                "modifiedTime": "2025-12-03T18:28:30.357Z"
-              }
-            ]
-          },
-          {
-            "id": "1b1rnnMqRFIcoczoDUL5-lQ9DNdZ4O1jO",
-            "name": "Fiber Optics",
-            "path": "Fiber Optics",
-            "url": "https://drive.google.com/drive/folders/1b1rnnMqRFIcoczoDUL5-lQ9DNdZ4O1jO",
-            "folders": [],
-            "files": [
-              {
-                "id": "1fN14CsqqB1PsBCDLPTbdR_LMBwoQzk5M",
-                "name": "Crown Castle Fiber - Wingate.png",
-                "mimeType": "image/png",
-                "url": "https://drive.google.com/file/d/1fN14CsqqB1PsBCDLPTbdR_LMBwoQzk5M/view?usp=drivesdk",
-                "size": 1542345,
-                "modifiedTime": "2025-12-03T18:47:10.863Z"
-              },
-              {
-                "id": "10yYZ6TQVhVeMDlHUkfontnj8Tff8QkN3",
-                "name": "Crown Castle Fiber to Wingate.docx",
-                "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                "url": "https://docs.google.com/document/d/10yYZ6TQVhVeMDlHUkfontnj8Tff8QkN3/edit?usp=drivesdk&ouid=110541682052303205383&rtpof=true&sd=true",
-                "size": 3134709,
-                "modifiedTime": "2025-12-03T19:13:46.668Z"
-              },
-              {
-                "id": "199DJZ07a5f0iO-TbiLotdmK1IFxk3Vwk",
-                "name": "Email from Commercial Fiber Account Manager with Crown Castle for Broward County.png",
-                "mimeType": "image/png",
-                "url": "https://drive.google.com/file/d/199DJZ07a5f0iO-TbiLotdmK1IFxk3Vwk/view?usp=drivesdk",
-                "size": 775316,
-                "modifiedTime": "2025-12-03T19:25:28.829Z"
-              },
-              {
-                "id": "1kleFToj8gaZKJTZ25_hbh1HPcBtBOPnh",
-                "name": "Verizon Fiber Optic Map.PNG",
-                "mimeType": "image/png",
-                "url": "https://drive.google.com/file/d/1kleFToj8gaZKJTZ25_hbh1HPcBtBOPnh/view?usp=drivesdk",
-                "size": 664910,
-                "modifiedTime": "2025-12-03T19:14:41.469Z"
-              },
-              {
-                "id": "1FGYkLjlQ-XOthJUyAqezWI_IhtFC4I8F",
-                "name": "Verizon Fiber Optics.pdf",
-                "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/1FGYkLjlQ-XOthJUyAqezWI_IhtFC4I8F/view?usp=drivesdk",
-                "size": 47843,
-                "modifiedTime": "2025-12-03T19:13:57.707Z"
-              }
-            ]
-          },
-          {
-            "id": "1RcJCAox6AAPaxoK7X2YFrs9fOcW15Iuw",
-            "name": "Napster DRC application",
-            "path": "Napster DRC application",
-            "url": "https://drive.google.com/drive/folders/1RcJCAox6AAPaxoK7X2YFrs9fOcW15Iuw",
-            "folders": [],
-            "files": [
-              {
-                "id": "14qNum3LgXR4Bbw1-WY6tXaMMgfNWK_Pw",
-                "name": "DRC- Plan Set - Napster Studios.pdf",
-                "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/14qNum3LgXR4Bbw1-WY6tXaMMgfNWK_Pw/view?usp=drivesdk",
-                "size": 108032468,
-                "modifiedTime": "2025-12-03T18:30:35.487Z"
-              },
-              {
-                "id": "1MpmbvcRhIQFBN9gfU5rmIcB6sYoM62zO",
-                "name": "DRC-Other (811 Ticket) - Napster Studios.pdf",
-                "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/1MpmbvcRhIQFBN9gfU5rmIcB6sYoM62zO/view?usp=drivesdk",
-                "size": 174752,
-                "modifiedTime": "2025-12-03T18:30:20.942Z"
-              },
-              {
-                "id": "1LmuB_3uSWHEwxC1pZmH6_QAFBq7-i2uh",
-                "name": "DRC-Other (Water & Sewer Capacity Request)-Napster Studios.pdf",
-                "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/1LmuB_3uSWHEwxC1pZmH6_QAFBq7-i2uh/view?usp=drivesdk",
-                "size": 232778,
-                "modifiedTime": "2025-12-03T18:30:02.914Z"
-              },
-              {
-                "id": "1r7IN1oGzdd5_MN6glJlqlxBGjoQcw_8u",
+                "id": "1CiR79TD9z_ZH5C0RyeF70MbtjENeP1Sn",
                 "name": "DRC-Survey-.pdf",
                 "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/1r7IN1oGzdd5_MN6glJlqlxBGjoQcw_8u/view?usp=drivesdk",
+                "url": "https://drive.google.com/file/d/1CiR79TD9z_ZH5C0RyeF70MbtjENeP1Sn/view?usp=drivesdk",
                 "size": 4237364,
-                "modifiedTime": "2026-06-13T16:25:18.592Z"
+                "modifiedTime": "2026-11-25T22:27:35.741Z"
               },
               {
-                "id": "1VoMGHfjw8QroZv1gPik33_OQsHXlP9ai",
-                "name": "DRC-Traffic Engineering Evaluation-Napster Studios.pdf",
+                "id": "10-tCiAqrHNdLjVqUTIe6naoJ1Sjzp0Cu",
+                "name": "FLSI Plat Application (June 2022).pdf",
                 "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/1VoMGHfjw8QroZv1gPik33_OQsHXlP9ai/view?usp=drivesdk",
-                "size": 16596574,
-                "modifiedTime": "2025-12-03T18:30:56.287Z"
+                "url": "https://drive.google.com/file/d/10-tCiAqrHNdLjVqUTIe6naoJ1Sjzp0Cu/view?usp=drivesdk",
+                "size": 2022043,
+                "modifiedTime": "2026-11-25T22:27:38.947Z"
               },
               {
-                "id": "19tU2CnTLTvHFvJUjd2eHvg5T7aSOXPlQ",
-                "name": "Napster Studios Gensler Masterplan.pdf",
-                "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/19tU2CnTLTvHFvJUjd2eHvg5T7aSOXPlQ/view?usp=drivesdk",
-                "size": 4068458,
-                "modifiedTime": "2025-12-03T19:19:58.999Z"
-              },
-              {
-                "id": "16S5HmUgR4yw3ufaDT8xapLAnOrDNc0Ny",
-                "name": "Pre-DRC Draft Presentation.pdf",
-                "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/16S5HmUgR4yw3ufaDT8xapLAnOrDNc0Ny/view?usp=drivesdk",
-                "size": 6979906,
-                "modifiedTime": "2025-12-03T15:26:21.000Z"
-              }
-            ]
-          },
-          {
-            "id": "1ypZ8dvGX2hrJxQLLOznxwaMzge1sFKRC",
-            "name": "Power Letter FPL",
-            "path": "Power Letter FPL",
-            "url": "https://drive.google.com/drive/folders/1ypZ8dvGX2hrJxQLLOznxwaMzge1sFKRC",
-            "folders": [],
-            "files": [
-              {
-                "id": "1op8MjJ_oIRq_9Y4qsOzULl33NYxIisUl",
-                "name": "FP&L correspondence regarding Wingate & West Sheridan Street site Broward County.pdf",
-                "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/1op8MjJ_oIRq_9Y4qsOzULl33NYxIisUl/view?usp=drivesdk",
-                "size": 394131,
-                "modifiedTime": "2025-12-03T15:26:21.000Z"
-              }
-            ]
-          },
-          {
-            "id": "1IiuHYwgMO08Zas6NKfRpL1C0qmceI1pP",
-            "name": "Prologis",
-            "path": "Prologis",
-            "url": "https://drive.google.com/drive/folders/1IiuHYwgMO08Zas6NKfRpL1C0qmceI1pP",
-            "folders": [],
-            "files": [
-              {
-                "id": "1AtOaSLC67yZ2bHKhNsMAWFVniJEH8S5n",
-                "name": "Prologis Schemtic double building.heic",
-                "mimeType": "image/heif",
-                "url": "https://drive.google.com/file/d/1AtOaSLC67yZ2bHKhNsMAWFVniJEH8S5n/view?usp=drivesdk",
-                "size": 2611732,
-                "modifiedTime": "2025-12-03T15:26:22.000Z"
-              },
-              {
-                "id": "1AFBz7PXd_BPw_fF7jE_mteW6P2klu38l",
-                "name": "Prologis Schemtic single building.heic",
-                "mimeType": "image/heif",
-                "url": "https://drive.google.com/file/d/1AFBz7PXd_BPw_fF7jE_mteW6P2klu38l/view?usp=drivesdk",
-                "size": 6721381,
-                "modifiedTime": "2025-12-03T15:26:22.000Z"
-              }
-            ]
-          },
-          {
-            "id": "12b1ZSeGRPc1J4xaSFpkRFGNFYYgovyn5",
-            "name": "Survey Site Plan",
-            "path": "Survey Site Plan",
-            "url": "https://drive.google.com/drive/folders/12b1ZSeGRPc1J4xaSFpkRFGNFYYgovyn5",
-            "folders": [],
-            "files": [
-              {
-                "id": "1CFAltnuSuhySay_9mrzzlXgis_oxHZoR",
+                "id": "1fQZfy7NJ1fMUMUppR-2mEDGnag007C54",
                 "name": "Studio Vs. North 40 Acres Aerial (11-25-2025).jpg",
                 "mimeType": "image/jpeg",
-                "url": "https://drive.google.com/file/d/1CFAltnuSuhySay_9mrzzlXgis_oxHZoR/view?usp=drivesdk",
+                "url": "https://drive.google.com/file/d/1fQZfy7NJ1fMUMUppR-2mEDGnag007C54/view?usp=drivesdk",
                 "size": 721707,
-                "modifiedTime": "2025-12-03T18:45:28.588Z"
+                "modifiedTime": "2026-11-25T22:27:36.338Z"
               },
               {
-                "id": "1xJH2xCK3O7GmsnOvMnW_vbuSAZpRHn1N",
-                "name": "Wingate 106K Conventional Warehouse Aerial.pdf",
-                "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/1xJH2xCK3O7GmsnOvMnW_vbuSAZpRHn1N/view?usp=drivesdk",
-                "size": 2382307,
-                "modifiedTime": "2025-12-03T18:45:12.453Z"
-              },
-              {
-                "id": "1d31UDtcS8gG5BP-VPNJouCQJ9uMOxdZk",
+                "id": "1Ictsp-V1da4EAtw37gh25ECAkiMBtJz-",
                 "name": "Wingate Boundary Survey.pdf",
                 "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/1d31UDtcS8gG5BP-VPNJouCQJ9uMOxdZk/view?usp=drivesdk",
+                "url": "https://drive.google.com/file/d/1Ictsp-V1da4EAtw37gh25ECAkiMBtJz-/view?usp=drivesdk",
                 "size": 2708363,
-                "modifiedTime": "2025-12-03T18:46:16.046Z"
+                "modifiedTime": "2026-11-25T22:27:36.994Z"
               },
               {
-                "id": "1idJL1CMgnAai4qJC3hYKSH8GslTwIvdx",
-                "name": "Wingate Southern 20 Acres.pdf",
+                "id": "1Ve1MHuQgtZfuN5uFdZVFTTUPVpEyq3C-",
+                "name": "Wingate Conceptual Mixed Use Site Plan.pdf",
                 "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/1idJL1CMgnAai4qJC3hYKSH8GslTwIvdx/view?usp=drivesdk",
-                "size": 1523140,
-                "modifiedTime": "2025-12-03T18:45:40.788Z"
+                "url": "https://drive.google.com/file/d/1Ve1MHuQgtZfuN5uFdZVFTTUPVpEyq3C-/view?usp=drivesdk",
+                "size": 4600726,
+                "modifiedTime": "2026-11-25T22:27:37.497Z"
+              },
+              {
+                "id": "1LuCsESJhYNgNcoMS2I7J8KAHg3sx6-X1",
+                "name": "Wingate FEMA Map.pdf",
+                "mimeType": "application/pdf",
+                "url": "https://drive.google.com/file/d/1LuCsESJhYNgNcoMS2I7J8KAHg3sx6-X1/view?usp=drivesdk",
+                "size": 3391097,
+                "modifiedTime": "2026-11-25T22:27:41.178Z"
+              },
+              {
+                "id": "1b0dOy4RshXsNHTCjzBgDTMY2QweyuGQH",
+                "name": "Wingate GIS Parcel Map.pdf",
+                "mimeType": "application/pdf",
+                "url": "https://drive.google.com/file/d/1b0dOy4RshXsNHTCjzBgDTMY2QweyuGQH/view?usp=drivesdk",
+                "size": 3215145,
+                "modifiedTime": "2026-11-25T22:27:38.112Z"
+              },
+              {
+                "id": "1WuUBvKZgxKnYlcemZ2fYFDg2X68hBy0F",
+                "name": "Wingate Topographic & Tree Survey (DRC Survey).pdf",
+                "mimeType": "application/pdf",
+                "url": "https://drive.google.com/file/d/1WuUBvKZgxKnYlcemZ2fYFDg2X68hBy0F/view?usp=drivesdk",
+                "size": 4237364,
+                "modifiedTime": "2026-11-25T22:27:39.159Z"
               }
             ]
           },
           {
-            "id": "1I56LlNQIN9SsxZM_t9lBkS3d9mHUIuXy",
-            "name": "Toxicology  Reports",
-            "path": "Toxicology  Reports",
-            "url": "https://drive.google.com/drive/folders/1I56LlNQIN9SsxZM_t9lBkS3d9mHUIuXy",
+            "id": "1uNW-pjZqjvfPe5yA0XruZepZdL_s2oSF",
+            "name": "Wingate Data Room – South 20 Acres",
+            "path": "Wingate Data Room – South 20 Acres",
+            "url": "https://drive.google.com/drive/folders/1uNW-pjZqjvfPe5yA0XruZepZdL_s2oSF",
             "folders": [],
             "files": [
               {
-                "id": "1sL3b0hDMTi2i4ZcgZ1NTp2E-zB1j0-uX",
-                "name": "Wingate Landfill Sampling report.pdf",
+                "id": "1yJukbwFygP7ev3M2TAuK1oLUYx2E1h3e",
+                "name": "128k layout Wingate.pdf",
                 "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/1sL3b0hDMTi2i4ZcgZ1NTp2E-zB1j0-uX/view?usp=drivesdk",
-                "size": 9438954,
-                "modifiedTime": "2025-12-03T15:26:21.000Z"
+                "url": "https://drive.google.com/file/d/1yJukbwFygP7ev3M2TAuK1oLUYx2E1h3e/view?usp=drivesdk",
+                "size": 192036,
+                "modifiedTime": "2026-11-25T22:27:42.547Z"
               },
               {
-                "id": "1PZSMrH91nmnABo748HMraWteNzhmnQer",
-                "name": "Wingate Sampling Summary.pdf",
+                "id": "1XrUsPiORAwJ0GR7l4GBraVQ183dCzCad",
+                "name": "2026-10-22_Ft Lauderdale.pdf",
                 "mimeType": "application/pdf",
-                "url": "https://drive.google.com/file/d/1PZSMrH91nmnABo748HMraWteNzhmnQer/view?usp=drivesdk",
-                "size": 107121,
-                "modifiedTime": "2025-12-03T15:26:21.000Z"
+                "url": "https://drive.google.com/file/d/1XrUsPiORAwJ0GR7l4GBraVQ183dCzCad/view?usp=drivesdk",
+                "size": 4953386,
+                "modifiedTime": "2026-11-25T22:27:44.482Z"
               },
               {
-                "id": "1EdazBAp0i1j6CEb_NZ3iP5mtRcWhaf-B",
-                "name": "Wingate Toxicology Report.xlsx",
-                "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                "url": "https://docs.google.com/spreadsheets/d/1EdazBAp0i1j6CEb_NZ3iP5mtRcWhaf-B/edit?usp=drivesdk&ouid=110541682052303205383&rtpof=true&sd=true",
-                "size": 20609,
-                "modifiedTime": "2026-06-01T15:42:23.798Z"
+                "id": "17UuRsmbMaF7AVbv6Ax4WT-AY8mykBILW",
+                "name": "FilmWorks-Fort-Lauderdale-Presentation.pdf",
+                "mimeType": "application/pdf",
+                "url": "https://drive.google.com/file/d/17UuRsmbMaF7AVbv6Ax4WT-AY8mykBILW/view?usp=drivesdk",
+                "size": 2012886,
+                "modifiedTime": "2026-11-25T22:27:41.929Z"
+              },
+              {
+                "id": "1o_ta_nz6-zPHZz65WpIM9MwNYaY2E93n",
+                "name": "Historical – Wingate 106K Conventional Warehouse Aerial.pdf",
+                "mimeType": "application/pdf",
+                "url": "https://drive.google.com/file/d/1o_ta_nz6-zPHZz65WpIM9MwNYaY2E93n/view?usp=drivesdk",
+                "size": 2382307,
+                "modifiedTime": "2026-11-25T22:27:42.727Z"
+              },
+              {
+                "id": "1ukp2rVzVswMtYmltvwnyZpQAr6Te32VH",
+                "name": "Project Greenlit Incentives Overview.pdf",
+                "mimeType": "application/pdf",
+                "url": "https://drive.google.com/file/d/1ukp2rVzVswMtYmltvwnyZpQAr6Te32VH/view?usp=drivesdk",
+                "size": 304698,
+                "modifiedTime": "2026-11-25T22:27:45.170Z"
+              },
+              {
+                "id": "1doxvq_VEP_wcCd5lOQfvQmQqpYpXQJ3u",
+                "name": "Wingate 128K Facility Aerial Site Plan.pdf",
+                "mimeType": "application/pdf",
+                "url": "https://drive.google.com/file/d/1doxvq_VEP_wcCd5lOQfvQmQqpYpXQJ3u/view?usp=drivesdk",
+                "size": 2383429,
+                "modifiedTime": "2026-11-25T22:27:43.520Z"
+              },
+              {
+                "id": "1t8a_w1_nkvH_L48X4cd2riyaMrNRbndb",
+                "name": "Wingate Southern 20 Acres.pdf",
+                "mimeType": "application/pdf",
+                "url": "https://drive.google.com/file/d/1t8a_w1_nkvH_L48X4cd2riyaMrNRbndb/view?usp=drivesdk",
+                "size": 1523140,
+                "modifiedTime": "2026-11-25T22:27:44.080Z"
+              }
+            ]
+          },
+          {
+            "id": "1n8sHtrrcIiJlj_wR6beVBxoyWLEvgXVn",
+            "name": "Wingate Data Room – North 40 Acres",
+            "path": "Wingate Data Room – North 40 Acres",
+            "url": "https://drive.google.com/drive/folders/1n8sHtrrcIiJlj_wR6beVBxoyWLEvgXVn",
+            "folders": [],
+            "files": [
+              {
+                "id": "1L1sIyosnAnbM-oabBcxJrOXgWENXjrHr",
+                "name": "2025.11.21_Residential Layout_Wingate.pdf",
+                "mimeType": "application/pdf",
+                "url": "https://drive.google.com/file/d/1L1sIyosnAnbM-oabBcxJrOXgWENXjrHr/view?usp=drivesdk",
+                "size": 3458270,
+                "modifiedTime": "2026-11-25T22:27:57.439Z"
+              },
+              {
+                "id": "1u546OU9G_7NxK7WPnLodDIcrwTjcB7uq",
+                "name": "IMG_5232.png",
+                "mimeType": "image/png",
+                "url": "https://drive.google.com/file/d/1u546OU9G_7NxK7WPnLodDIcrwTjcB7uq/view?usp=drivesdk",
+                "size": 5105091,
+                "modifiedTime": "2026-11-25T22:27:57.688Z"
+              },
+              {
+                "id": "1hPyMcWMe4RlXslM0qdSaiYYcG56DdWpR",
+                "name": "Wingate Conceptual Mixed Use Site Plan.pdf",
+                "mimeType": "application/pdf",
+                "url": "https://drive.google.com/file/d/1hPyMcWMe4RlXslM0qdSaiYYcG56DdWpR/view?usp=drivesdk",
+                "size": 4600726,
+                "modifiedTime": "2026-11-25T22:27:45.655Z"
               }
             ]
           }
         ],
-        "files": [
-          {
-            "id": "1IFHjGPrPw-rNt11sG5v67Nha9WmSxrB-",
-            "name": "fdot fiber optic map.pdf",
-            "mimeType": "application/pdf",
-            "url": "https://drive.google.com/file/d/1IFHjGPrPw-rNt11sG5v67Nha9WmSxrB-/view?usp=drivesdk",
-            "size": 778034,
-            "modifiedTime": "2026-11-06T19:28:50.493Z"
-          },
-          {
-            "id": "1rzbfc6AfqVJlo0Kmc_1ptoUAROg2YPGJ",
-            "name": "Final Executed Comprehensive Agreement with Fort Lauderdale.pdf",
-            "mimeType": "application/pdf",
-            "url": "https://drive.google.com/file/d/1rzbfc6AfqVJlo0Kmc_1ptoUAROg2YPGJ/view?usp=drivesdk",
-            "size": 3850504,
-            "modifiedTime": "2025-12-03T19:16:22.186Z"
-          },
-          {
-            "id": "1Ra1vlAQBcgXmnvC9J0B1kPB2RSCurQYH",
-            "name": "FLSI Plat Application (June 2022).pdf",
-            "mimeType": "application/pdf",
-            "url": "https://drive.google.com/file/d/1Ra1vlAQBcgXmnvC9J0B1kPB2RSCurQYH/view?usp=drivesdk",
-            "size": 2022043,
-            "modifiedTime": "2025-12-03T18:50:39.993Z"
-          },
-          {
-            "id": "1_f9WdA1KKWnXqhMT1EVVYAi2ERwIClGh",
-            "name": "Project Greenlit Incentives Overview.pdf",
-            "mimeType": "application/pdf",
-            "url": "https://drive.google.com/file/d/1_f9WdA1KKWnXqhMT1EVVYAi2ERwIClGh/view?usp=drivesdk",
-            "size": 304698,
-            "modifiedTime": "2025-12-03T19:16:35.703Z"
-          }
-        ]
+        "files": []
       }
     },
     {

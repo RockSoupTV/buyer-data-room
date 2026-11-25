@@ -43,7 +43,9 @@ function folderNode(f, checked, { open = false, root = false } = {}) {
 const fileNode = (x, checked) => html`<label class="check file"><input type="checkbox" name="item" value="${x.key}" ${checked.has(x.key) ? 'checked' : ''}><span>${x.name}</span></label>`;
 const sectionNode = (sec, checked, open) => (sec.placeholder
   ? html`<p class="note">${sec.name}: folder list not loaded yet.</p>`
-  : folderNode(sec.tree, checked, { open, root: true }));
+  : sec.tree.synthetic
+    ? html`<p class="muted small" style="margin:0 0 8px">${sec.driveFolderName}: tick a whole section or open one to pick single folders or files.</p>${sec.tree.folders.map((sub) => folderNode(sub, checked, { open, root: true }))}`
+    : folderNode(sec.tree, checked, { open, root: true }));
 
 export const builder = ({ csrf, base, project, extras, form, error }) => {
   const checked = new Set(form.item || []);

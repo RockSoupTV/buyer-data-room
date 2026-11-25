@@ -1,3 +1,12 @@
+## WINGATE 3-VIEW CHECKLIST + MANIFEST REFRESH (Nov 25, 2026)
+- Wingate now splits into three selectable view folders in the checklist and Alfred prompt:
+  - `Wingate Data Room – General` (`1ToaID-zX2Zkus6ISw1G-QPA8HdmIA0qy`, includes `Environmental Reports`, `Fiber Optics`, `Toxicology Reports`, `Comprehensive Agreement`, and root surveys/maps)
+  - `Wingate Data Room – South 20 Acres` (`1uNW-pjZqjvfPe5yA0XruZepZdL_s2oSF`, 7 files)
+  - `Wingate Data Room – North 40 Acres` (`1n8sHtrrcIiJlj_wR6beVBxoyWLEvgXVn`, 3 files)
+- `src/projects.js` defines `viewFolders` for `wingate`; `scripts/build-manifest.js` builds a synthetic root node (`synthetic: true`) so `src/sales-views.js` renders the 3 view folders directly as top-level checkable sets and `src/sales.js` emits Wingate view-scoped Alfred instructions (plus a note to skip `PENDING - City-signed Second Amendment (awaiting City Clerk)`).
+- `manifest/projects.json` rebuilt from fresh Drive listings (`npm run manifest -- --from-raw ...`).
+- Render `buyer-data-room` (`srv-dbvlfcbl550s7387l4vg`) has `autoDeploy: false` on `main`, so trigger a manual deploy on Render after pushing. Free Postgres `buyer-data-room-db` (`dpg-dbvleje1egvs73alc750-a`) expires Dec 19, 2026.
+
 # STATUS: Buyer Data Room (local test version), Nov 19, 2026
 
 **Build status: LOCAL TEST VERSION WORKING. All 20 automated tests pass on SQLite and on the Postgres driver. Not deployed.**

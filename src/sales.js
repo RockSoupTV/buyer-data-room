@@ -13,6 +13,11 @@ import * as SV from './sales-views.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const asArray = (v) => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
+const WINGATE_VIEWS = [
+  'Wingate Data Room – General',
+  'Wingate Data Room – South 20 Acres',
+  'Wingate Data Room – North 40 Acres',
+];
 
 export const keyOf = (section, type, id) => `${section}~${type}~${id}`;
 
@@ -58,6 +63,10 @@ export function resolveSelection(manifest, keys) {
   const all = [...new Set((Array.isArray(keys) ? keys : keys === undefined ? [] : [keys]).map(String))];
   for (const sec of manifest.sections) {
     const picked = new Set(all.filter((k) => sec.index.has(k)));
+    if (sec.tree.synthetic && picked.has(sec.tree.key)) {
+      picked.delete(sec.tree.key);
+      for (const sub of sec.tree.folders) picked.add(sub.key);
+    }
     const covered = (key) => { let p = sec.index.get(key).parent; while (p) { if (picked.has(p)) return true; p = sec.index.get(p).parent; } return false; };
     const secItems = [];
     for (const key of picked) {
@@ -100,6 +109,41 @@ export function alfredPrompt(r, items) {
   const folders = items.filter((i) => i.type === 'folder');
   const files = items.filter((i) => i.type === 'file');
   const n = (c) => `${c} file${c === 1 ? '' : 's'}`;
+  const isWingate = r.project_slug === 'wingate' || r.project_name === 'Wingate';
+  if (isWingate) {
+    const pickedViews = new Set(
+      items
+        .filter((i) => i.section === 'wingate')
+        .map((i) => String(i.path || i.name || '').split('/')[0])
+        .filter(Boolean)
+    );
+    const views = WINGATE_VIEWS.filter((v) => pickedViews.has(v));
+    for (const v of pickedViews) if (!views.includes(v)) views.push(v);
+    const folderLine = (i) => (i.section === 'wingate'
+      ? `- ${i.path || i.name} (Drive id ${i.id}, ${n(i.fileCount)})`
+      : `- ${i.sectionName} / ${i.wholeSection ? '(entire folder)' : i.path} (Drive id ${i.id}, ${n(i.fileCount)})`);
+    const fileLine = (i) => (i.section === 'wingate'
+      ? `- ${i.path ? `${i.path} / ` : ''}${i.name} (Drive id ${i.id})`
+      : `- ${i.sectionName} / ${i.path ? `${i.path} / ` : ''}${i.name} (Drive id ${i.id})`);
+    return [
+      'Alfred, build a client data room.',
+      `Client: ${r.company} data room`,
+      `Project: ${r.project_name}`,
+      `Request #${r.id}, submitted ${when} by ${r.rep_name || 'unnamed rep'}`,
+      `Create a new folder named "${r.company} data room" in brian@rocksoup.tv Drive.`,
+      ...(views.length ? [
+        'Inside it, create only these view folder(s) and copy the ticked items into the matching view folder (preserving subfolders):',
+        ...views.map((v) => `- ${v}`),
+      ] : []),
+      'FOLDERS (copy whole folder into its matching view folder):',
+      ...(folders.length ? folders.map(folderLine) : ['- none']),
+      'FILES (copy into matching view folder):',
+      ...(files.length ? files.map(fileLine) : ['- none']),
+      'Skip "PENDING - City-signed Second Amendment (awaiting City Clerk)" unless I ask to include the placeholder; it is not the executed amendment.',
+      `Rep note: ${r.note || 'none'}`,
+      'Do not share it with the client until I approve the share link.',
+    ].join('\n');
+  }
   return [
     'Alfred, build a client data room.',
     `Client: ${r.company} data room`,

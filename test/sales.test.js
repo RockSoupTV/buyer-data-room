@@ -10,7 +10,17 @@ const PW = 'admin-password-for-tests-123456';
 const basic = (p) => 'Basic ' + Buffer.from(`brian:${p}`).toString('base64');
 const M = loadManifest();
 const sec = (slug) => M.sections.find((s) => s.slug === slug);
-const folder = (s, name) => sec(s).tree.folders.find((f) => f.name === name);
+const folder = (s, name) => {
+  const walk = (node) => {
+    for (const f of node.folders) {
+      if (f.name === name) return f;
+      const hit = walk(f);
+      if (hit) return hit;
+    }
+    return null;
+  };
+  return walk(sec(s).tree);
+};
 
 test('company name -> "<Company> DataRoom"', () => {
   assert.deepEqual(roomNameFor('  Microsoft  '), { company: 'Microsoft', roomName: 'Microsoft DataRoom' });
@@ -29,9 +39,36 @@ test('Alfred prompt: unnamed rep, no note, empty sections say none', () => {
   assert.equal(p[9], 'Rep note: none');
 });
 
-test('manifest: 3 projects (none featured) + extras, every item has a Drive id', () => {
+test('Wingate Alfred prompt: South 20 only vs General view folder', () => {
+  const r = { id: 12, company: 'Acme', project_slug: 'wingate', project_name: 'Wingate', created_at: '2026-11-25T22:30:00.000Z', rep_name: 'Sam Rep', note: '' };
+  const s20 = folder('wingate', 'Wingate Data Room – South 20 Acres');
+  const p20 = alfredPrompt(r, [{
+    section: 'wingate', sectionName: 'Wingate DATA Room', type: 'folder',
+    id: s20.id, name: s20.name, path: s20.path, fileCount: s20.fileTotal,
+  }]);
+  assert.match(p20, /- Wingate Data Room – South 20 Acres$/m);
+  assert.match(p20, new RegExp(`Drive id ${s20.id}, ${s20.fileTotal} files`));
+  assert.doesNotMatch(p20, /General|North 40/);
+
+  const gen = folder('wingate', 'Wingate Data Room – General');
+  const pGen = alfredPrompt(r, [{
+    section: 'wingate', sectionName: 'Wingate DATA Room', type: 'folder',
+    id: gen.id, name: gen.name, path: gen.path, fileCount: gen.fileTotal,
+  }]);
+  assert.match(pGen, /- Wingate Data Room – General$/m);
+  assert.match(pGen, new RegExp(`Drive id ${gen.id}, ${gen.fileTotal} files`));
+  assert.match(pGen, /Skip "PENDING - City-signed Second Amendment \(awaiting City Clerk\)"/);
+  assert.doesNotMatch(pGen, /fdot fiber optic map\.pdf/);
+});
+
+test('manifest: 3 projects (none featured) + extras, every item has a Drive id, Wingate has 3 views', () => {
   assert.deepEqual(M.projects.map((p) => p.name), ['The Hill', 'Wingate', 'Domes']);
   assert.ok(!sec('wingate').featured);
+  assert.deepEqual(sec('wingate').tree.folders.map((f) => f.name), [
+    'Wingate Data Room – General',
+    'Wingate Data Room – South 20 Acres',
+    'Wingate Data Room – North 40 Acres',
+  ]);
   assert.ok(M.extras.length >= 1);
   for (const s of M.sections) for (const [, it] of s.index) assert.match(it.node.id, /^[A-Za-z0-9_-]{10,}$/);
 });
@@ -83,8 +120,12 @@ test('public flow at / with no login, token or password prompt', async (t) => {
     assert.match(b.text, /action="\/dataroom\/wingate"/);
     assert.match(b.text, /name="company" required[^>]* value="Contoso"/, 'client carried through, prefilled');
     assert.match(b.text, /<b data-roomname>Contoso DataRoom<\/b>/);
-    const env = folder('wingate', 'Environmental Reports');
-    const r = await rep.post('/dataroom/wingate', { company: 'Contoso', item: [env.key] });
+    assert.match(b.text, /Wingate Data Room – General/);
+    assert.match(b.text, /Wingate Data Room – South 20 Acres/);
+    assert.match(b.text, /Wingate Data Room – North 40 Acres/);
+    const gen = folder('wingate', 'Wingate Data Room – General');
+    const fiber = folder('wingate', 'Fiber Optics');
+    const r = await rep.post('/dataroom/wingate', { company: 'Contoso', item: [gen.key, fiber.files[0].key] });
     assert.equal(r.status, 303); noBasic(r);
     doneUrl = r.headers.location;
     assert.match(doneUrl, /^\/done\/\d+\?k=[A-Za-z0-9_-]{22}$/);
@@ -143,7 +184,7 @@ test('sales link flow', async (t) => {
     assert.equal(r.headers['cache-control'], 'no-store');
   });
 
-  await t.test('client name -> project picker (The Hill, Wingate preselected, Domes)', async () => {
+  await t.test('client name -> project picker (The Hill, Wingate, Domes)', async () => {
     const r = await rep.get(`${base}/dataroom?client=Microsoft`);
     for (const n of ['The Hill', 'Wingate', 'Domes']) assert.ok(r.text.includes(n), n);
     assert.match(r.text, /value="wingate" required/);
@@ -153,10 +194,13 @@ test('sales link flow', async (t) => {
     assert.equal(go.headers.location, `${base}/dataroom/wingate?client=Microsoft`);
   });
 
-  await t.test('checklist shows the real Drive names, project open first, extras below, no Drive links', async () => {
+  await t.test('checklist shows Wingate views, real Drive names, extras below, no Drive links', async () => {
     const r = await rep.get(`${base}/dataroom/wingate?client=Microsoft`);
     assert.equal(r.status, 200);
     assert.match(r.text, /name="company"[^>]* value="Microsoft"/);
+    assert.ok(r.text.includes('Wingate Data Room – General'));
+    assert.ok(r.text.includes('Wingate Data Room – South 20 Acres'));
+    assert.ok(r.text.includes('Wingate Data Room – North 40 Acres'));
     assert.ok(r.text.includes('Environmental Reports'));
     assert.ok(r.text.includes('Project Greenlit Incentives Overview.pdf'));
     assert.ok(r.text.indexOf('Wingate DATA Room') < r.text.indexOf('Extras'));
@@ -178,7 +222,7 @@ test('sales link flow', async (t) => {
   await t.test('submit: folder + single files + extras -> "Microsoft DataRoom" saved with Drive ids', async () => {
     const env = folder('wingate', 'Environmental Reports');
     const childOfEnv = env.files[0];
-    const loose = sec('wingate').tree.files.find((f) => f.name === 'Project Greenlit Incentives Overview.pdf');
+    const loose = folder('wingate', 'Wingate Data Room – South 20 Acres').files.find((f) => f.name === 'Project Greenlit Incentives Overview.pdf');
     const fiber = folder('wingate', 'Fiber Optics').files[0];
     const logo = sec('hill-logo').tree; // whole extra section
     const r = await rep.post(`${base}/dataroom/wingate`, {
@@ -217,20 +261,22 @@ test('sales link flow', async (t) => {
     assert.equal(j.status, 200);
     assert.equal(j.body.count, 1);
     assert.equal(j.body.requests[0].roomName, 'Microsoft DataRoom');
-    assert.match(j.body.requests[0].summary, /\[Folder\] Wingate DATA Room \/ Environmental Reports/);
+    assert.match(j.body.requests[0].summary, /\[Folder\] Wingate DATA Room \/ Wingate Data Room – General\/Environmental Reports/);
     const prompt = j.body.requests[0].alfredPrompt;
     const lines = prompt.split('\n');
     assert.equal(lines[0], 'Alfred, build a client data room.');
     assert.equal(lines[1], 'Client: Microsoft data room');
     assert.equal(lines[2], 'Project: Wingate');
     assert.match(lines[3], /^Request #\d+, submitted [A-Z][a-z]{2} \d{1,2}, \d{4}, \d{1,2}:\d{2} [AP]M ET by Sam Rep$/);
-    assert.equal(lines[4], 'Create a new folder named "Microsoft data room" in brian@rocksoup.tv Drive and copy in exactly these items:');
-    assert.equal(lines[5], 'FOLDERS (copy whole folder):');
+    assert.equal(lines[4], 'Create a new folder named "Microsoft data room" in brian@rocksoup.tv Drive.');
+    assert.ok(lines.includes('- Wingate Data Room – General'));
+    assert.ok(lines.includes('- Wingate Data Room – South 20 Acres'));
+    assert.ok(!lines.includes('- Wingate Data Room – North 40 Acres'));
     const env = folder('wingate', 'Environmental Reports');
-    assert.ok(lines.includes(`- Wingate DATA Room / Environmental Reports (Drive id ${env.id}, ${env.fileTotal} files)`));
+    assert.ok(lines.includes(`- Wingate Data Room – General/Environmental Reports (Drive id ${env.id}, ${env.fileTotal} files)`));
     assert.ok(lines.includes(`- The hill logo / (entire folder) (Drive id ${sec('hill-logo').tree.id}, 2 files)`));
-    assert.ok(lines.includes(`- Wingate DATA Room / Fiber Optics / ${folder('wingate', 'Fiber Optics').files[0].name} (Drive id ${folder('wingate', 'Fiber Optics').files[0].id})`));
-    assert.ok(lines.includes(`- Wingate DATA Room / Project Greenlit Incentives Overview.pdf (Drive id ${sec('wingate').tree.files.find((f) => f.name.startsWith('Project Greenlit')).id})`));
+    assert.ok(lines.includes(`- Wingate Data Room – General/Fiber Optics / ${folder('wingate', 'Fiber Optics').files[0].name} (Drive id ${folder('wingate', 'Fiber Optics').files[0].id})`));
+    assert.ok(lines.includes(`- Wingate Data Room – South 20 Acres / Project Greenlit Incentives Overview.pdf (Drive id ${folder('wingate', 'Wingate Data Room – South 20 Acres').files.find((f) => f.name.startsWith('Project Greenlit')).id})`));
     assert.ok(!prompt.includes(env.files[0].id), 'file inside a ticked folder is folded away');
     assert.equal(lines.at(-2), 'Rep note: Met at the expo');
     assert.equal(lines.at(-1), 'Do not share it with the client until I approve the share link.');

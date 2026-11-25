@@ -88,7 +88,14 @@ export async function buildManifest(list, { source }) {
     const base = { slug: p.slug, kind: p.kind, name: p.name, featured: !!p.featured, account: p.account, driveFolderId: p.driveFolderId,
       driveFolderName: p.driveFolderName, driveFolderUrl: folderUrl(p.driveFolderId) };
     try {
-      const tree = await walk(list, p.driveFolderId, p.driveFolderName, '');
+      let tree;
+      if (Array.isArray(p.viewFolders) && p.viewFolders.length) {
+        const folders = [];
+        for (const vf of p.viewFolders) folders.push(await walk(list, vf.id, vf.name, vf.name.trim()));
+        tree = { id: `${p.slug}-views-root`, name: p.driveFolderName, path: '', url: folderUrl(p.driveFolderId), synthetic: true, folders, files: [] };
+      } else {
+        tree = await walk(list, p.driveFolderId, p.driveFolderName, '');
+      }
       sections.push({ ...base, placeholder: false, counts: count(tree), tree });
     } catch (e) {
       sections.push({ ...base, placeholder: true, placeholderReason: e.message, counts: { folders: 0, files: 0 },
