@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-25T22:33:33.327Z",
+  "generatedAt": "2026-12-17T14:30:00.000Z",
   "source": "Google Drive listings saved by the Drive connector (brian@rocksoup.tv and rocksoupagency@gmail.com), read-only",
   "readOnly": true,
   "sections": [
@@ -15,7 +15,7 @@
       "placeholder": false,
       "counts": {
         "folders": 1,
-        "files": 12
+        "files": 13
       },
       "tree": {
         "id": "1GJ4BeUUw2im4QLk42V0997GDurhrqtbX",
@@ -123,6 +123,14 @@
             "modifiedTime": "2026-01-06T17:01:37.000Z"
           },
           {
+            "id": "1GlpOOJ1YU3wK58p-vyvEWLCV3hlThv_v",
+            "name": "Sec. 4.3 The Hill Entertainment (THE) District.docx",
+            "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "url": "https://drive.google.com/file/d/1GlpOOJ1YU3wK58p-vyvEWLCV3hlThv_v/view?usp=drivesdk",
+            "size": 26099,
+            "modifiedTime": "2026-12-17T14:28:30.336Z"
+          },
+          {
             "id": "1n7dCcbcXh7PzT3YflhWKBIPiF3SAD6uv",
             "name": "The Hill Survey with easements.pdf",
             "mimeType": "application/pdf",
@@ -145,7 +153,7 @@
       "placeholder": false,
       "counts": {
         "folders": 7,
-        "files": 38
+        "files": 40
       },
       "tree": {
         "id": "wingate-views-root",
@@ -421,6 +429,14 @@
                 "url": "https://drive.google.com/file/d/1WuUBvKZgxKnYlcemZ2fYFDg2X68hBy0F/view?usp=drivesdk",
                 "size": 4237364,
                 "modifiedTime": "2026-11-25T22:27:39.159Z"
+              },
+              {
+                "id": "1TqlP9A8jM0leHaFfTpA_0K2WmaOxLcuA",
+                "name": "Wingate Utility Context Map - 2026-11-29.pdf",
+                "mimeType": "application/pdf",
+                "url": "https://drive.google.com/file/d/1TqlP9A8jM0leHaFfTpA_0K2WmaOxLcuA/view?usp=drivesdk",
+                "size": 3040321,
+                "modifiedTime": "2026-12-17T14:28:32.153Z"
               }
             ]
           },
@@ -503,6 +519,14 @@
                 "url": "https://drive.google.com/file/d/1L1sIyosnAnbM-oabBcxJrOXgWENXjrHr/view?usp=drivesdk",
                 "size": 3458270,
                 "modifiedTime": "2026-11-25T22:27:57.439Z"
+              },
+              {
+                "id": "1fMbjReqqhMd_X3xiQVXKfnwPemILa_gj",
+                "name": "2025.11.21_Residential_Layout_Wingate_flattened.pdf",
+                "mimeType": "application/pdf",
+                "url": "https://drive.google.com/file/d/1fMbjReqqhMd_X3xiQVXKfnwPemILa_gj/view?usp=drivesdk",
+                "size": 4094180,
+                "modifiedTime": "2026-12-01T17:27:33.255Z"
               },
               {
                 "id": "1u546OU9G_7NxK7WPnLodDIcrwTjcB7uq",
